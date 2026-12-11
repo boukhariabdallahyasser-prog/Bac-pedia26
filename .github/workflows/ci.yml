@@ -1,6 +1,8 @@
 name: Bac-pedia quality checks
 
 on:
+  push:
+    branches: ["migration/**"]
   pull_request:
     branches: [main]
     paths:
