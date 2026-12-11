@@ -36,13 +36,13 @@ Last verified: 2026-12-11. This is a development environment only.
 - Email verification is disabled in current Neon Auth settings. Decide whether to keep the old app's no-confirmation signup behavior or require verified addresses, then update the AI Worker policy consistently.
 - The shared Neon SMTP sender must not be assumed production-ready.
 - Data API authorization relies on PostgreSQL grants and RLS. Do not expose extra schemas or add anonymous grants.
-- The existing Supabase private PDF storage workflow has not yet been copied. The Neon bucket is private and empty; no files have been transferred.
+- The existing Supabase private PDF storage workflow has not yet been copied. The Neon bucket is private and empty; no files have been transferred. Runtime storage integration is not chosen yet: Cloudflare R2 keeps the existing Worker architecture simple, while Neon Object Storage would require branch-scoped S3 credentials to be stored as Worker secrets.
 - No Supabase database, Auth user, or Storage object has been imported. Password hashes and sessions have not been migrated.
 - No Cloudflare Worker binding, production secret, GitHub Actions secret, production DNS, or live deployment has been changed.
 
 ## Remaining implementation phases
 
-1. Replace the browser Supabase client with Neon's Supabase-compatible Managed Better Auth/Data API SDK, retaining current call shapes only after API compatibility tests.
+1. Replace the browser Supabase client with Neon's Supabase-compatible Managed Better Auth/Data API SDK, retaining current call shapes only after API compatibility tests. Neon documents that Supabase password hashes cannot be migrated to Managed Better Auth; a safe account recovery/re-registration path is required.
 2. Replace Supabase Storage calls with a private object-storage flow. Test signed upload/download, MIME/size limits, authorization, and resource-to-object mapping.
 3. Move AI session verification and the 30-per-UTC-day atomic quota check to the Worker/Neon backend. Keep Deploy.com inference unchanged initially.
 4. Add integration tests for sign-up, sign-in, refresh, sign-out, password recovery, RLS isolation, contributor review, admin-only operations, PDF access, and quota boundaries.
