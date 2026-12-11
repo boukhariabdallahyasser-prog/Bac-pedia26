@@ -4,9 +4,14 @@
 
 - Planning branch: `migration/replace-supabase`
 - Production status: **unchanged**
-- Current production deployment: Cloudflare Workers is the repository's configured deployment target.
-- Current Supabase project: `vgioqexpyvwmxwtuntaa` was reported as `INACTIVE` during the deployment audit. Its live schema and data have not yet been inspected.
-- This document is a migration plan, not evidence that data has been copied or that the new services are provisioned.
+- Current production deployment: Cloudflare Workers is the repository's configured deployment target; the Cloudflare GitHub deploy workflow still lacks verified credentials.
+- Existing Supabase project: `vgioqexpyvwmxwtuntaa` was reported as `INACTIVE` during the deployment audit. Its live schema, Auth users and Storage inventory remain uninspected because the project is paused/unavailable.
+- Development replacement: Neon project `bac-pedia26-dev` is provisioned on the Free plan in `aws-eu-central-1`; PostgreSQL 17.12, branch `development`, database `bacpedia26`.
+- Managed Better Auth and the Neon Data API are enabled for development. The private `bac-resource-pdfs` bucket exists but is empty.
+- Development schema currently has 28 tables and 50 public RLS policies; all 19 application tables checked and the Neon Auth user table have zero rows.
+- The `contributor_reputation` view has been restored via a prepared, tested Neon migration.
+- No Supabase rows, Auth users, sessions, or storage objects have been imported. No production deployment or Cloudflare secret has been changed.
+- This document tracks preparation and implementation status; it is not evidence of a completed application migration.
 
 ## Target architecture
 
