@@ -1,6 +1,24 @@
 # Supabase replacement plan
 
+## Operational decision — 2026-12-11
+
+**Do not replace Supabase at this time.** The existing production project `vgioqexpyvwmxwtuntaa` was restored and now reports `ACTIVE_HEALTHY`. Read-only verification succeeded against its live database and confirmed:
+
+- 18 Auth users, all 18 email-confirmed.
+- 18 student profiles and 18 student progress records.
+- 5 collaborator applications.
+- 1 existing `platform_roles` admin assignment.
+- The private `bac-resource-pdfs` bucket is present; it contained no Storage objects at the time of inspection.
+- All inspected application tables have RLS enabled; Supabase's health advisor returned no health findings. The security advisor reported leaked-password protection disabled, which remains a security follow-up.
+
+**Supabase remains the production source of truth.** Keep the existing client configuration, user identities, database and Storage bucket. Do not switch runtime traffic to Neon, do not import or recreate users, and do not delete or pause Supabase. The Neon project is an empty development sandbox and is not a production replacement.
+
+This PR stays Draft as a migration research record only. It must not be merged or used for a cutover unless a future decision is made after encrypted backups, a full inventory, working Cloudflare/Vercel deployment access, and end-to-end authentication/data/storage/AI acceptance tests.
+
+The user-facing connection error was consistent with the project's paused state. After restoration, the project became healthy and its Auth service started. The frontend URL and publishable key were also verified to match the restored Supabase project.
+
 ## Status
+
 
 - Planning branch: `migration/replace-supabase`
 - Production status: **unchanged**
