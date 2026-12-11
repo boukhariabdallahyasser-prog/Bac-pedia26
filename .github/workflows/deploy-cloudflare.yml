@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "student/**"
+      - "library/**"
+      - "discover/**"
       - "contributor/**"
       - "admin/**"
       - "index.html"
@@ -70,6 +72,6 @@ jobs:
             test "$CODE" = 200 || { echo "$ROLE route unavailable: $CODE"; exit 1; }
             grep -q "data-portal=\"$ROLE\"" "/tmp/bac-${ROLE}.html"
           done
-          curl -fsS --retry 3 --retry-delay 3 "$BASE/service-worker.js" | grep -q bacpedia-public-v1
+          curl -fsS --retry 3 --retry-delay 3 "$BASE/service-worker.js" | grep -q bacpedia-public-v2
           curl -fsS --retry 3 --retry-delay 3 "$BASE/api/ai" | grep -q '"provider":"deploy"'
           echo 'Cloudflare production routes validated; protected sessions require separate account tests.'
