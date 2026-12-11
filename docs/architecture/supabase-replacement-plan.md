@@ -19,7 +19,7 @@
 |---|---|---|
 | Static site and API | Existing Cloudflare Worker | Keep the current Worker and static-asset hosting model. |
 | Relational database | Neon PostgreSQL | Retain PostgreSQL to minimize SQL and data-model changes. |
-| Authentication | Better Auth | Email/password, secure cookie sessions, verification and password reset. |
+| Authentication | Neon Managed Better Auth | Email/password and managed sessions; the Neon Supabase-migration guide states that existing Supabase password hashes cannot be imported because the hashing algorithms differ. Plan a secure password-reset/re-registration flow. |
 | Private PDF storage | Cloudflare R2 | Private bucket; files are served only through authenticated Worker routes or short-lived signed URLs. |
 | AI inference | Existing Deploy.com integration | Keep unchanged in the first migration; move authentication and quota enforcement to the new backend. |
 | Database connectivity | Cloudflare Hyperdrive | Connect the Worker to Neon using the supported PostgreSQL driver. |
@@ -53,7 +53,7 @@ The existing browser code also calls database RPCs for quota consumption, owner 
 
 1. **Preserve identities.** Keep each existing user's UUID as the primary identifier wherever possible so existing rows that refer to a user retain their ownership relationships.
 2. **Do not copy old sessions.** Sessions and refresh tokens from Supabase are provider-specific. Users should sign in again after cutover; this does not require deleting their accounts.
-3. **Test password portability first.** Better Auth supports a custom password verification function. Before promising password continuity, test a known Supabase bcrypt hash against the target implementation in a private, non-production test. If hash compatibility cannot be proven, use a secure password-reset flow rather than importing unusable credentials or asking anyone to expose a password.
+3. **Do not promise password portability.** Neon Managed Better Auth's current Supabase migration guide states that existing password-based users cannot migrate because the password hashing algorithms differ. Do not copy Supabase password hashes into Neon Auth or ask users to disclose passwords. Plan a secure password-reset/re-registration flow and test whether existing user UUIDs can be preserved independently of credentials.
 4. **Keep authorization server-side.** Every API route must authenticate the session and authorize the requested action. Admin and contributor privileges must be read from protected database records, never trusted from browser fields, local storage or user-editable signup metadata.
 5. **Keep database defense in depth.** Translate owner-scoped and admin-only access rules into PostgreSQL constraints/policies and server-side checks. Use a least-privilege Worker database role; do not use an owner or superuser connection for routine application requests.
 6. **Keep PDFs private.** Copy each existing object to a private R2 bucket, preserve the storage-path-to-resource mapping, and authorize every download. Do not silently turn private files into public URLs.
@@ -92,7 +92,7 @@ The existing browser code also calls database RPCs for quota consumption, owner 
 
 - Test import into a disposable Neon database using anonymized data.
 - Verify user UUID preservation, foreign keys, timestamps, JSON progress payloads, unique constraints, indexes and admin/contributor role behavior.
-- Test the legacy password-hash compatibility path. If not reliable, test account recovery and password reset with a small consenting test cohort.
+- Treat existing password hashes as non-portable unless Neon publishes a supported import path. Test a secure account-recovery/re-registration flow with a small consenting cohort; separately validate whether user UUIDs can be preserved without importing passwords.
 - Copy PDFs to R2 and compare inventory counts and checksums.
 - Test that student A cannot read or mutate student B's data, a contributor cannot perform admin actions, and only the designated owner can use admin routes.
 - Run all existing repository tests, plus API integration tests against Neon/R2/Better Auth.
@@ -135,6 +135,6 @@ The migration is not complete until all of the following are true:
 - [Cloudflare: Neon integration](https://developers.cloudflare.com/workers/databases/third-party-integrations/neon/)
 - [Cloudflare: Hyperdrive](https://developers.cloudflare.com/hyperdrive/)
 - [Cloudflare: PostgreSQL drivers supported by Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/)
-- [Better Auth: PostgreSQL adapter](https://better-auth.com/docs/adapters/postgresql)
-- [Better Auth: Email and password](https://better-auth.com/docs/authentication/email-password)
-- [Better Auth: Cloudflare guide](https://better-auth.com/docs/guides/cloudflare)
+- [Neon: Migrate from Supabase (including password-hash limitation)](https://neon.com/docs/auth/migrate/from-supabase)
+- [Neon: Managed Better Auth and Data API SDK](https://neon.com/docs/reference/javascript-sdk)
+- [Neon: Cloudflare Workers integration](https://neon.com/docs/guides/cloudflare-workers)
