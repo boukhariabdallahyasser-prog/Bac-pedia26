@@ -1,5 +1,7 @@
 # Neon development environment status
 
+> **Operational update — 2026-12-11:** The original Supabase production project has been restored and now reports `ACTIVE_HEALTHY`. Its production inventory contains 18 Auth users (all 18 email-confirmed), 18 student profiles, 18 progress records, 5 collaborator applications, 1 admin role, and a private `bac-resource-pdfs` bucket. No Storage objects were present at the time of the check. Supabase remains the production source of truth. Neon remains an empty development sandbox; do not import, cut over, or merge this migration plan until a new decision is made after a verified backup and end-to-end replacement tests.
+
 Last verified: 2026-12-11. This is a development environment only.
 
 ## Provisioned resources
