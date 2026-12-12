@@ -1,74 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0a1a" />
-  <meta name="color-scheme" content="dark light" />
-  <meta name="description" content="كل مادة واضحة، وكل مورد في مكانه. مكتبة بكالوريا الجزائر مرتبة حسب الشعبة والمادة ونوع المورد." />
-  <title>Bac-pedia | بكالوريا 2027</title>
-  <link rel="stylesheet" href="/assets/app.css" />
-  <link rel="stylesheet" href="/assets/chapters.css" />
-  <link rel="stylesheet" href="/assets/landing.css" />
-  <link rel="stylesheet" href="/assets/community.css" />
-  <link rel="stylesheet" href="/assets/portals.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <link rel="stylesheet" href="/assets/design-system-v4.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d1d" />
+  <meta name="description" content="Bac-pedia 2027 — سجّل الدخول للوصول إلى مساحة مراجعتك." />
+  <meta name="robots" content="noindex,follow" />
+  <title>الدخول إلى Bac-pedia 2027</title>
+  <style>
+    :root{color-scheme:dark;font-family:"IBM Plex Sans Arabic",Tajawal,Arial,sans-serif;background:#080d1d;color:#f2f4ff}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 14% 10%,rgba(133,112,239,.2),transparent 40%),radial-gradient(ellipse at 88% 92%,rgba(60,194,171,.11),transparent 36%),#080d1d}
+    main{width:min(440px,100%);padding:38px 28px;text-align:center;border:1px solid rgba(190,195,243,.16);border-radius:25px;background:rgba(19,27,48,.92);box-shadow:0 28px 80px rgba(0,0,0,.35)}
+    .mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 20px;border-radius:19px;background:linear-gradient(145deg,#9c8aff,#6878dd);color:#11172b;font:900 1.5rem Inter,Arial,sans-serif;box-shadow:0 12px 30px rgba(137,117,239,.25)}
+    h1{margin:0;font-size:1.55rem;line-height:1.6}
+    p{margin:9px 0 22px;color:#b7c2df;line-height:1.9;font-size:.93rem}
+    a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:12px;background:#b7b0ff;color:#11172b;text-decoration:none;font-weight:900}
+    .hint{display:block;margin-top:17px;font-size:.76rem;color:#8794b5}
+  </style>
 </head>
-<body class="public-mode" data-portal="landing">
-  <a class="skip-link" href="#welcome">تجاوز القائمة إلى المحتوى الرئيسي</a>
-
-  <!-- Public first experience: students can explore before creating an account. -->
-  <div id="publicLanding" class="landing" aria-label="Bac-pedia 2027">
-    <header class="lp-header">
-      <a class="lp-brand" href="#welcome" aria-label="Bac-pedia home"><span class="lp-brand-mark">B<span>+</span></span><span>BAC<span>PEDIA</span><small>ALGERIA 2027</small></span></a>
-      <nav class="lp-nav" aria-label="الأقسام">
-        <a href="#welcome">الرئيسية</a><a href="/library/">المكتبة</a><a href="/discover/">البحث الشامل</a><a href="/login/?tab=signup&role=collaborator">للمساهمين</a>
-      </nav>
-      <div class="lp-header-actions"><button class="lp-text-btn" type="button" onclick="openAuthModal('login','student')">دخول</button><button class="lp-btn lp-btn-primary" type="button" onclick="openAuthModal('signup','student')">ابدأ الآن <i class="fa-solid fa-arrow-left"></i></button></div>
-    </header>
-    <main id="welcome" tabindex="-1">
-      <section class="lp-hero" aria-labelledby="lpHeroTitle">
-        <div class="lp-aura lp-aura-one"></div><div class="lp-aura lp-aura-two"></div>
-        <div class="lp-hero-inner">
-          <div class="lp-hero-copy">
-            <span class="lp-pill"><i class="fa-solid fa-sparkles"></i> منصة مراجعة جزائرية • BAC 2027</span>
-            <h1 id="lpHeroTitle">كل مادة واضحة.<br>وكل مورد في مكانه.</h1>
-            <p>ابدأ باختيار شعبتك، ثم المادة التي تريد مراجعتها، ثم الدروس أو التمارين أو مواضيع البكالوريا. لا حاجة للبحث بين قوائم مختلطة.</p>
-            <div class="lp-hero-actions">
-              <a class="lp-btn lp-btn-primary lp-btn-lg" href="/library/">ابدأ باختيار شعبتك <i class="fa-solid fa-arrow-left"></i></a>
-              <a class="lp-btn lp-btn-outline lp-btn-lg" href="/discover/">ابحث عن مورد مباشرة <i class="fa-solid fa-magnifying-glass"></i></a>
-            </div>
-            <div class="lp-proof"><div class="lp-avatars"><span>3AS</span><span>BAC</span></div><p>تصفّح محتوى مفهرساً حسب الشعبة والمادة، وتحقّق من المصادر قبل استخدامها.</p></div>
-          </div>
-          <div class="lp-showcase" aria-label="شرح طريقة استخدام المنصة">
-            <div class="lp-simple-preview">
-              <div class="lp-simple-head">
-                <span><i class="fa-solid fa-compass" aria-hidden="true"></i> رحلة المراجعة</span>
-                <small>3 خطوات واضحة</small>
-              </div>
-              <ol class="lp-simple-steps">
-                <li><span class="lp-step-no">01</span><div><strong>اختر الشعبة</strong><p>حدد مسارك الدراسي من شعب البكالوريا الست.</p></div><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></li>
-                <li><span class="lp-step-no">02</span><div><strong>افتح المادة</strong><p>تصفّح المواد المناسبة لشعبتك دون خلط.</p></div><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></li>
-                <li><span class="lp-step-no">03</span><div><strong>ابدأ المراجعة</strong><p>اختر الدروس، التمارين أو مواضيع البكالوريا المتوفرة.</p></div><i class="fa-solid fa-check" aria-hidden="true"></i></li>
-              </ol>
-              <a href="/library/" class="lp-simple-link">انتقل إلى المكتبة <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-              <p class="lp-simple-disclaimer">عرض للمحتوى الموجود فعلاً في الفهرس، وليس نموذج بيانات افتراضياً.</p>
-            </div>
-          </div>
-        </div>
-        <div class="lp-hero-bottom"><span><i class="fa-solid fa-lock"></i> حساب شخصي محمي</span><span><i class="fa-solid fa-mobile-screen"></i> هاتف، حاسوب، جهاز لوحي</span><span><i class="fa-solid fa-book-open"></i> حسب الشعبة والمواد</span></div>
-      </section>
-    </main>
-    <footer class="lp-footer"><span>BAC<span>PEDIA</span> © 2026</span><p>منصة مراجعة مستقلة لطلبة البكالوريا في الجزائر.</p><a href="mailto:boukhariabdallahyasser@gmail.com">تواصل معنا</a></footer>
-  </div>
-
-
-  <div id="toastArea" class="toast-area"></div>
-  <script type="module" src="/src/main.js"></script>
+<body data-portal="landing">
+  <main id="authEntry">
+    <div class="mark" aria-hidden="true">B+</div>
+    <h1>مساحتك الدراسية تبدأ من هنا</h1>
+    <p>نحو صفحة تسجيل الدخول وإنشاء حسابك للوصول إلى أدوات Bac-pedia 2027.</p>
+    <a href="/login/">متابعة إلى تسجيل الدخول</a>
+    <small class="hint">للطلبة والمساهمين · بكالوريا الجزائر 2027</small>
+  </main>
+  <script>location.replace('/login/'+location.search+location.hash);</script>
+  <noscript><p><a href="/login/">افتح صفحة تسجيل الدخول</a></p></noscript>
 </body>
 </html>
