@@ -1,5 +1,4 @@
-/* CI-only visual smoke check. Renders the authentication entry, guided library, and login pages in Chromium. */
-   and login pages in Chromium. Rejects 390px overflow or missing primary content. */
+/* CI-only visual smoke check. Renders the auth entry, guided library and sign-in pages in Chromium; checks small and large viewports. */
 import {writeFileSync,unlinkSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
