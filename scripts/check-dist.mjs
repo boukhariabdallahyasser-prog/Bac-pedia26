@@ -27,13 +27,11 @@ for(const [name,markup,expected,excluded] of [
   if(!markup.includes('data-portal="'+name+'"'))throw Error('Built '+name+' route has wrong role');
 }
 
-if(!/<script[^>]+type="module"[^>]+src="\\/assets\\//.test(loginHtml)&&!/<script[^>]+src="\\/assets\\/[^"]+"[^>]+type="module"/.test(loginHtml)){
-  throw Error('No bundled JS module in the built authentication page');
-}
-if(/\\/src\\/main\\.js/.test(loginHtml))throw Error('Uncompiled Vite entrypoint in build');
+if(!loginHtml.includes('type="module"')||!loginHtml.includes('src="/assets/'))throw Error('No bundled JS module in the built authentication page');
+if(loginHtml.includes('/src/main.js'))throw Error('Uncompiled Vite entrypoint in build');
 if(!html.includes("location.replace('/login/'+location.search+location.hash)"))throw Error('Root route does not forward to authentication');
 if(html.includes('href="/library/"')||html.includes('id="publicLanding"'))throw Error('Root route exposes public features before authentication');
-const cssPaths=[...loginHtml.matchAll(/<link[^>]+href="([^"]+\\.css)"/g)].map(m=>m[1]).filter(p=>p.startsWith('/'));
+const cssPaths=[...loginHtml.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map(m=>m[1]).filter(p=>p.startsWith('/'));
 if(!cssPaths.length)throw Error('No independently loadable production CSS link');
 let cssText='';
 for(const asset of cssPaths){
