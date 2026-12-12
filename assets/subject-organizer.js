@@ -46,9 +46,9 @@ function counts(subject){
  }).filter(x=>x.n>0);
 }
 function describe(subject){
- if(!subject.items.length)return 'لا توجد روابط مصنفة لهذه المادة في الفهرس الحالي';
- const chunks=counts(subject).slice(0,3).map(x=>x.name+': '+x.n);
- return chunks.join(' · ');
+ return subject.items.length
+  ? 'استعرض الموارد المصنفة حسب نوعها داخل هذه المادة.'
+  : 'لا توجد موارد مفهرسة لهذه المادة حالياً.';
 }
 function breadcrumb(host,model){
  host.replaceChildren();
@@ -75,19 +75,9 @@ function subjectCard(model){
  const icon=h('i',model.icon);emblem.append(icon);
  heading.append(emblem,h('h3','',model.name));
  card.append(heading);
- const hasAny=model.items.length>0;
- card.append(h('p','subject-ui-hint',hasAny?describe(model):
-  'المادة ظاهرة ضمن شعبتك، لكن ليس لها محتوى مفهرس بعد.'));
- const chips=h('div','subject-ui-chips');
- const present=counts(model);
- for(const entry of present){
-  chips.append(h('span','subject-ui-pill',entry.name+' · '+entry.n));
- }
- if(!present.length)chips.append(h('span','subject-ui-pill is-empty','بانتظار محتوى موثوق'));
- card.append(chips);
+ card.append(h('p','subject-ui-hint',describe(model)));
  const footer=h('div','subject-ui-footer');
- footer.append(h('span','subject-ui-footnote',model.indexed?'مصادر مفهرسة':'لا توجد بيانات مفهرسة'));
- footer.append(button('ادخل المادة',()=>choose(model.id),'subject-ui-btn primary'));
+ footer.append(button('استعراض المادة',()=>choose(model.id),'subject-ui-btn primary'));
  card.append(footer);
  return card;
 }
@@ -95,7 +85,6 @@ function rowItem(item,model){
  const article=h('article','subject-ui-resource');
  const body=h('div','subject-ui-resource-copy');
  const folder=item.type==='folder';
- body.append(h('span','subject-ui-resource-kind',folder?'مجلد / وحدة':'ملف أو رابط'));
  body.append(h('strong','',item.title));
  if(item.context)body.append(h('small','',item.context));
  if(item.children?.length)body.append(h('small','',item.children.length+' عناصر مفهرسة داخل هذا المجلد'));
@@ -168,7 +157,7 @@ function subjectDetail(model){
  for(const t of [{id:'all',name:'الكل'},...BacSubjectCatalog.types]){
   const n=t.id==='all'?model.items.length:(model.groups.find(x=>x.id===t.id)?.items.length||0);
   if(!n)continue;
-  const tab=button(t.name+' ('+n+')',()=>{kind=t.id;opened=null;render()},'subject-ui-tab'+(kind===t.id?' active':''));
+  const tab=button(t.id==='all'?'كل الموارد · '+n:t.name+' · '+n,()=>{kind=t.id;opened=null;render()},'subject-ui-tab'+(kind===t.id?' active':''));
   tab.setAttribute('aria-pressed',String(kind===t.id));tabs.append(tab);
  }
  wrap.append(tabs);
@@ -193,9 +182,8 @@ function subjectDetail(model){
  for(const group of groups){
    const section=h('section','subject-ui-group');
    const sectionHeading=h('div','subject-ui-group-heading');
-   sectionHeading.append(h('h3','',group.name),h('span','',group.items.length+' رابط / مجلد'));
+   sectionHeading.append(h('h3','',group.name));
    section.append(sectionHeading);
-   section.append(h('p','subject-ui-group-hint',group.description));
    const rows=h('div','subject-ui-resources');
    const search=BacSubjectCatalog.normalize(itemQuery);
    const matches=group.items.filter(item=>!search||BacSubjectCatalog.normalize(
@@ -223,7 +211,10 @@ function subjectDetail(model){
  }
  const source=external(model.sourceUrl,'تصفح مجلد المادة الكامل');
  if(source)wrap.append(source);
- wrap.append(h('p','subject-ui-notice','التصنيف مستنتج من أسماء المجلدات. تواريخ الاختبارات وصحة الحلول وصلاحيات الوصول تحتاج تحققاً مستقلاً.'));
+ const caveat=h('details','subject-ui-caveat');
+ caveat.append(h('summary','','ملاحظة حول تصنيف الموارد'));
+ caveat.append(h('p','','التصنيف مستنتج من أسماء المجلدات والملفات. تواريخ الاختبارات وصحة الحلول وصلاحيات الوصول تحتاج تحققاً مستقلاً.'));
+ wrap.append(caveat);
  return wrap;
 }
 function render(){
@@ -236,10 +227,7 @@ function render(){
  header.append(h('p','',selected?'اختر درساً، تمريناً، ملخصاً أو موضوع بكالوريا داخل المادة فقط.':
    'اختر مادة من شعبتك أولاً. لن نخلط ملفات المواد والاختبارات العامة مع أسماء المواد.'));
  host.append(header);
- const crumbs=h('nav','subject-ui-breadcrumb');
- crumbs.setAttribute('aria-label','مسار التصفح');
  const model=models.find(x=>x.id===selected);
- breadcrumb(crumbs,model);host.append(crumbs);
  if(model){host.append(subjectDetail(model));return;}
  const search=h('input','subject-ui-search');
  search.id='subjectOrganizedSearch';search.type='search';search.placeholder='ابحث عن مادة في شعبتك...';search.value=query;
