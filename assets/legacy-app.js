@@ -128,7 +128,7 @@
     ];
     const defaultVideos = [{title:'كيفية المراجعة الفعّالة',url:''},{title:'إدارة الوقت قبل البكالوريا',url:''},{title:'تقنيات الحفظ السريع',url:''},{title:'التحكم في التوتر والقلق',url:''},{title:'إعداد جدول مراجعة',url:''},{title:'نصائح أيام الامتحان',url:''}];
     // Do not hydrate student state from a shared browser key before authentication.
-    let state = {page:'home',branch:'math',subBranch:null,filter:'all',sort:'default',favorites:[],progress:{},tasks:[],mistakes:[],theme:'dark',focusDone:0,grades:null,aiHistory:[],aiProfile:{goals:[],weaknesses:[],preferredStyle:'منظم وواضح',lastUpdated:null},user:null,guest:false};
+    let state = {page:'home',branch:'math',subBranch:null,filter:'all',sort:'default',favorites:[],progress:{},tasks:[],mistakes:[],theme:'light',focusDone:0,grades:null,aiHistory:[],aiProfile:{goals:[],weaknesses:[],preferredStyle:'منظم وواضح',lastUpdated:null},user:null,guest:false};
     // Always start the website on the Mathematics branch when the page launches.
     // The student can still change branch normally from the sidebar during the session.
     state.branch='math';
@@ -274,11 +274,11 @@
       const make=p=>`<button class="nav-btn ${state.page===p[0]?'active':''}" onclick="${action(p)}" aria-current="${state.page===p[0]?'page':'false'}"><span class="nav-icon"><i class="${p[1]}"></i></span><span class="nav-label"><strong>${p[2]}</strong><small>${p[3]}</small></span><i class="fa-solid fa-chevron-left nav-chevron"></i></button>`;
       if(role==='student'){
         const grouped=[
-          ['ابدأ من هنا',['home','chapters']],
-          ['التدريب',['practice']],
-          ['التنظيم والمتابعة',['planner','grades','progress']],
-          ['أدوات الدراسة',['ai','pdf','quiz']],
-          ['مواردي ومعلوماتي',['collections','resources','coverage','help']]
+          ['الرئيسية',['home']],
+          ['المكتبة والتدريب',['chapters','practice']],
+          ['المساعد والأدوات',['ai','pdf','quiz']],
+          ['التخطيط والمتابعة',['planner','grades','progress']],
+          ['مواردك',['collections','resources','coverage','help']]
         ];
         $('#sideNav').innerHTML=grouped.map(([heading,ids])=>{
           const groupItems=visible.filter(p=>ids.includes(p[0]));
@@ -641,6 +641,8 @@
       const remaining=(state.tasks||[]).filter(t=>!t.done).length;
       if($('#homeTasksValue'))$('#homeTasksValue').textContent=String(remaining);
       if($('#homeTasksSubtitle'))$('#homeTasksSubtitle').textContent=remaining?'مهام متبقية من قائمة مراجعتك':'لا توجد مهام متبقية، أضف هدفاً جديداً';
+      const branchLabel=$('#homeBranchLabel');
+      if(branchLabel)branchLabel.textContent=branches[state.branch]?.name||'الشعبة المختارة';
     }
     function setAIStatus(message, type='info'){
       const line=$('#aiStatusLine');
