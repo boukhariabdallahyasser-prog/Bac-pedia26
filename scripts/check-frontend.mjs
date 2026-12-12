@@ -74,9 +74,9 @@ for(const file of ['assets/legacy-app.js','assets/chapter-search.js','assets/cha
 }
 
 requireText(html,'<html lang="ar" dir="rtl">','Arabic RTL interface');
-requireText(html,'<script type="module" src="/src/main.js"></script>','Vite entrypoint');
-requireText(html,'href="/assets/app.css"','CSS independently loaded');
-requireText(html,'href="/assets/chapters.css"','Chapter CSS independently loaded');
+requireText(html,'id="authEntry"','root sign-in entry');
+requireText(html,"location.replace('/login/'+location.search+location.hash)",'root must redirect to the authentication page');
+requireText(html,'href="/login/"','no-script sign-in fallback');
 requireText(studentHtml,'id="chapterBreadcrumbs"','Nested navigation breadcrumb');
 requireText(studentHtml,'id="chapterContext"','Lesson detail area');
 for(const id of ['page-home','page-ai','page-files','page-chapters','approvedResourceGrid','aiOutput'])
@@ -87,7 +87,7 @@ for(const id of ['page-admin','adminList','adminMetrics','adminSearch','adminRev
   requireText(adminHtml,'id="'+id+'"','admin-only interface');
 for(const [doc,role] of [[html,'landing'],[loginHtml,'login'],[studentHtml,'student'],[contributorHtml,'contributor'],[adminHtml,'admin']]){
   requireText(doc,'data-portal="'+role+'"','separate role document');
-  requireText(doc,'<script type="module" src="/src/main.js"></script>','shared bootstrap script');
+  if(role!=='landing')requireText(doc,'<script type="module" src="/src/main.js"></script>','shared bootstrap script');
 }
 for(const [role,doc,prohibited] of [
   ['landing',html,['id="loginGate"','id="page-home"','id="page-admin"','id="page-collaborate"']],
@@ -96,7 +96,7 @@ for(const [role,doc,prohibited] of [
   ['contributor',contributorHtml,['id="page-admin"','id="page-home"','id="page-ai"']],
   ['admin',adminHtml,['id="page-home"','id="page-collaborate"','id="page-ai"']]
 ])for(const marker of prohibited)if(doc.includes(marker))throw Error('Mixed page code in '+role+': '+marker);
-requireText(html,'href="/assets/portals.css"','portal stylesheet');
+requireText(loginHtml,'href="/assets/portals.css"','portal stylesheet');
 requireText(adminHtml,'data-admin-tab="ai"','admin diagnostic tab');
 for(const marker of ['id="adminNotificationsTab"','id="adminNotificationsBadge"','id="adminNotificationCount"','id="adminNotificationsButton"'])
   requireText(adminHtml,marker,'admin notification inbox UI');
@@ -111,9 +111,8 @@ for(const value of ['async function inspectOwnerAI()','async function testOwnerA
 for(const marker of ['window.BAC_PORTAL_ROLE','sidebarBranches','sidebarStudyStats',"if(id==='admin')window.renderAdmin"])requireText(app,marker,'role-aware app navigation');
 
 if([html,studentHtml,contributorHtml,adminHtml].some(doc=>/id="(?:page-flashcards|lpDemoFlashcard|flashcards-preview)"/.test(doc)))throw Error('Removed flashcard UI was reintroduced');
-const landingCSS=fs.readFileSync('assets/landing.css','utf8');
-requireText(landingCSS,'body.public-mode:not(.authenticated):not(.auth-modal-open){overflow-y:auto!important','Public landing must remain vertically scrollable');
-for(const id of ['publicLanding','lpHeroTitle'])requireText(html,'id="'+id+'"','public landing UI');
+for(const id of ['authEntry'])requireText(html,'id="'+id+'"','authentication-first root entry');
+if(html.includes('id="publicLanding"')||html.includes('href="/library/"'))throw Error('Root route must not display public feature navigation');
 for(const id of ['signupKindStudent','signupKindCollaborator','signupNameInput','loginGate','loginEmailInput','signupEmailInput','passwordRecoveryPanel','authSetupNotice'])
   requireText(loginHtml,'id="'+id+'"','standalone auth interface');
 requireText(loginHtml,'href="/assets/auth-page.css"','auth stylesheet');
@@ -121,7 +120,8 @@ requireText(loginHtml,'auth-submit','auth CTA style');
 if(html.includes('id="loginEmailInput"'))throw Error('Login form leaked into public landing HTML');
 for(const htmlFile of ['login/index.html','student/index.html','contributor/index.html','admin/index.html'])
   requireText(config,htmlFile,'Vite multi-page build input');
-for(const css of ['/assets/landing.css','/assets/community.css'])requireText(html,'href="'+css+'"','new independent CSS');
+for(const css of ['/assets/landing.css','/assets/community.css'])requireText(loginHtml,'href="'+css+'"','auth design and role styling');
+requireText(loginHtml,'class="auth-continue-note"','authenticated feature access note');
 for(const asset of ['assets/landing.js','assets/community.js','assets/ai-format.js'])requireText(config,asset,'Vite runtime packaging');
 if(/<script>\\s*[\\s\\S]{100}/.test(html))throw Error('Application logic should not be inline in the HTML');
 requireText(config,'resources.json','resource manifest build packaging');
@@ -145,6 +145,12 @@ const authRequirements=[
   'function switchLoginTab(tab)',
   'function openAuthModal(tab=',
   'function setSignupIntent(intent=',
+  'function safePortalReturnPath(candidate)',
+  'function getPostAuthDestination()',
+  'function redirectToLogin()',
+  'function redirectAfterLogin()',
+  'if(redirectAfterLogin())return;',
+  "if(portal!=='landing')initSession();",
   'window.onCommunityAuthChanged?.()',
   'authCooldownUntil=Date.now()+120000',
   'over_email_send_rate_limit',
@@ -174,14 +180,16 @@ for(const part of ['QUESTION EXACTE',"reasoning_effort:'low'",'max_completion_to
   requireText(worker,part,'question-first Deploy backend');
 
 requireText(app,'signup_intent:signupIntent,...contributorInfo','signup metadata is onboarding only');
-requireText(app,'emailRedirectTo:location.origin+location.pathname','confirmation links must return to current origin');
+requireText(app,"emailRedirectTo:location.origin+'/login/?next='+encodeURIComponent(getPostAuthDestination())",'confirmation links must return to the auth page and preserve the intended feature route');
 for(const marker of ["location.assign('/login/?'","document.body.dataset.portal==='login'","function openAuthModal(tab="])
   requireText(app,marker,'login route navigation');
-requireText(main,"location.replace('/login/'+location.search+location.hash)",'legacy recovery redirection');
+requireText(html,"location.replace('/login/'+location.search+location.hash)",'root route forwards auth callback query and hash');
 const authStyle=fs.readFileSync('assets/auth-page.css','utf8');
-for(const marker of ['[data-portal="login"]','.auth-visual','.login-field:focus-within','@media(max-width:760px)'])
+for(const marker of ['[data-portal="login"]','.auth-visual','.login-field:focus-within','.auth-continue-note','@media(max-width:760px)'])
   requireText(authStyle,marker,'premium login styling');
 requireText(config,'login/index.html','Vite must build independent login page');
+requireText(app,"target.origin!==location.origin",'reject external post-login return URLs');
+for(const route of ["'/student/'","'/library/'","'/discover/'","'/contributor/'","'/admin/'"])requireText(app,route,'allowlisted internal post-login route');
 if(wranglerConfig.assets.html_handling!=='auto-trailing-slash')
   throw Error('Cloudflare must serve login pages via native canonical HTML handling');
 
