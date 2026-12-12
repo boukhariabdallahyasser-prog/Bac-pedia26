@@ -1,3 +1,4 @@
+// Auth-first entry: the root route forwards to the dedicated authentication page.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
