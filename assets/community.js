@@ -12,6 +12,13 @@ const branchValid=value=>branchChoices.includes(value);
 let drafts=[],feedback=[],pdfAttachments=new Map(),draftEditId=null,adminReviews=[],approvedReputation=0;
 let ownerRole='student',request=null,resources=[],adminApplications=[],adminResources=[],adminNotifications=[],profiles=[],auditEntries=[],editId=null,adminTab='library',busy=false,identity=null,profileEditing=false,adminRealtimeChannel=null,adminRealtimeUser=null;
 window.BAC_PORTAL_ROLE='student';
+function withTimeout(promise,ms,message){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 function el(tag,className,text){
  const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=String(text);return n;
 }
@@ -46,6 +53,7 @@ async function loadMyApplication(id){
 }
 async function refreshPortalRole(){
  const current=user(),id=current?.id;
+ const currentPortal=document.body.dataset.portal||'landing';
  if(!id){
    identity=null;request=null;resources=[];ownerRole='student';
    window.BAC_PORTAL_ROLE='student';return 'student';
@@ -53,10 +61,10 @@ async function refreshPortalRole(){
  identity=id;
  try{
    const client=db();
-   const [role,application]=await Promise.all([
+   const [role,application]=await withTimeout(Promise.all([
      client.from('platform_roles').select('role').eq('user_id',id).maybeSingle(),
      client.from('collaborator_applications').select('user_id,display_name,organization,contribution_type,motivation,status,created_at').eq('user_id',id).maybeSingle()
-   ]);
+   ]),8000,'Portal role verification timed out');
    if(role.error)throw role.error;
    if(application.error)throw application.error;
    if(user()?.id!==id)return ownerRole;
@@ -65,9 +73,11 @@ async function refreshPortalRole(){
    // and single-owner constraint. No client-provided email or signup metadata
    // is trusted for authorization.
    if(!verifiedOwner&&current.email_confirmed_at){
-     const claim=await client.rpc('claim_owner_access');
-     if(claim.error)console.warn('Owner activation unavailable',claim.error);
-     else verifiedOwner=claim.data===true;
+     try{
+       const claim=await withTimeout(client.rpc('claim_owner_access'),5000,'Owner activation timed out');
+       if(claim.error)console.warn('Owner activation unavailable',claim.error);
+       else verifiedOwner=claim.data===true;
+     }catch(error){console.warn('Owner activation unavailable',error);}
    }
    if(user()?.id!==id)return ownerRole;
    request=application.data||null;
@@ -76,11 +86,22 @@ async function refreshPortalRole(){
    ownerRole=verifiedOwner?'admin':(request||intendsContribution)?'applicant':'student';
    if(!verifiedOwner&&request?.status==='approved')ownerRole='contributor';
  }catch(error){
-   // Never guess a student's role if the database could not verify access.
-   // Remain on the access-check screen rather than showing the wrong portal.
    console.warn('Portal access check failed',error);
+   // A verified Supabase student session is sufficient for the standard study space.
+   // Role lookup may redirect privileged users later, but must never hide student tools.
+   // Contributor/admin pages remain fail-closed when their elevated role is unverified.
+   if(currentPortal==='student'&&user()?.id===id){
+     ownerRole='student';
+     window.BAC_PORTAL_ROLE='student';
+     document.body.classList.add('portal-authorized');
+     $('portalLoading')?.remove();
+     if(typeof renderNavs==='function')renderNavs();
+     if(typeof showPage==='function')showPage('home');
+     void loadApprovedResources();
+     return 'student';
+   }
    const status=$('portalLoading');
-   if(status)status.textContent='تعذّر التحقق من صلاحيات الحساب. أعد تحميل الصفحة.';
+   if(status)status.textContent='تعذّر التحقق من صلاحيات الحساب. أعد المحاولة أو سجّل الدخول مجدداً.';
    else notify('تعذّر التحقق من صلاحيات الحساب. أعد المحاولة.','warning');
    return 'unverified';
  }
@@ -89,7 +110,6 @@ async function refreshPortalRole(){
  const expected=ownerRole==='admin'?'admin':
    ['contributor','applicant'].includes(ownerRole)?'contributor':'student';
  if(ownerRole!=='admin')stopAdminRealtime();
- const currentPortal=document.body.dataset.portal||'landing';
  // Library and search are authenticated feature routes, not role dashboards.
  // Keep users on their requested destination; only role-specific portals redirect.
  if(!['student','contributor','admin'].includes(currentPortal))return ownerRole;
