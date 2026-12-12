@@ -44,7 +44,7 @@ for(const group of ['الرئيسية','المكتبة والتدريب','الم
 }
 assert.match(app,/homeTasksList/,'Dashboard task renderer is missing.');
 assert.match(app,/homeSubjectsList/,'Dashboard subject progress renderer is missing.');
-assert.match(app,/state\.tasks\[\+index\]\.done=this\.checked/,'Dashboard task checkboxes must update real account state.');
+assert.match(app,/onchange="state\.tasks\['\+index\+'\]\.done=this\.checked/,'Dashboard task checkboxes must update real account state.');
 assert.match(app,/getNormalSubjects\(\)\.map\(subject/,'Dashboard subjects must come from the selected branch.');
 assert.match(app,/homeFocusDone/,'Dashboard focus sessions must use the saved focus counter.');
 assert.match(app,/if\(!studentAuthUser\)\{openLoginGate\(\);return;\}/,
