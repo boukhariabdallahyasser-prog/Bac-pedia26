@@ -25,7 +25,8 @@ const sidebar=student.slice(student.indexOf('<aside class="sidebar"'),student.in
 assert.doesNotMatch(sidebar,/branchGrid|subBranchRow|sidebarBranches|statTotal/,
  'The sidebar must be navigation only, not a repeated subject browser.');
 const homePage=student.slice(student.indexOf('id="page-home"'),student.indexOf('id="page-chapters"'));
-assert.match(homePage,/كل مادة واضحة/);assert.match(homePage,/وكل مورد في مكانه/);
+for(const id of ['homeWelcomeTitle','homeTasksList','homeSubjectsList','homeFocusDone'])assert.match(homePage,new RegExp('id="'+id+'"'));
+assert.match(homePage,/bp-dashboard-layout/);
 assert.match(homePage,/showPage\('chapters'\)/);
 assert.doesNotMatch(homePage,/studyLaunchpad|study-launcher-subject|branchGrid|weeklyStudio|statTotal/);
 const chapterPage=student.slice(student.indexOf('id="page-chapters"'),student.indexOf('id="page-files"'));
