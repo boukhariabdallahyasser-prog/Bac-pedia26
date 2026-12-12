@@ -240,3 +240,392 @@ body[data-portal="student"] #approvedResourcesSection .portal-heading p{
   body[data-portal="student"] *::before,
   body[data-portal="student"] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+
+/* BAC-PEDIA — Forest & Paper visual language, tuned for long reading sessions. */
+body[data-portal="student"]{
+  --primary:#8bc8b9;
+  --primary-dark:#347c6e;
+  --primary-light:#a9d9cc;
+  --secondary:#648d83;
+  --accent:#d3b77e;
+  --success:#68b99b;
+  --warning:#dfb66f;
+  --danger:#e18a8a;
+  --bg-main:#111b1b;
+  --bg-card:#192827;
+  --bg-glass:#20312f;
+  --card-bg:#192827;
+  --text-main:#edf4f1;
+  --text-sub:#bfcec8;
+  --text-muted:#97aaa3;
+  --border:rgba(184,207,198,.15);
+  --shadow:0 8px 24px rgba(0,0,0,.10);
+  --glow:0 0 0 3px rgba(139,200,185,.18);
+  font-family:"IBM Plex Sans Arabic",Inter,Arial,sans-serif;
+  font-size:16px;
+  letter-spacing:0;
+}
+body[data-portal="student"].light-mode{
+  --primary:#256d61;
+  --primary-dark:#1f5f55;
+  --primary-light:#347d70;
+  --secondary:#557c73;
+  --accent:#906e3c;
+  --success:#28775f;
+  --warning:#98681d;
+  --danger:#b84d57;
+  --bg-main:#f4f7f5;
+  --bg-card:#ffffff;
+  --bg-glass:#f0f5f2;
+  --card-bg:#ffffff;
+  --text-main:#1c302b;
+  --text-sub:#526861;
+  --text-muted:#788b84;
+  --border:#dfe8e3;
+  --shadow:0 7px 22px rgba(28,57,47,.045);
+  --glow:0 0 0 3px rgba(37,109,97,.12);
+}
+body[data-portal="student"] :where(h1,h2,h3,h4,.top-title,.section-head,.card,.btn,.input,.select,.textarea,.nav-btn){
+  font-family:"IBM Plex Sans Arabic",Inter,Arial,sans-serif;
+}
+body[data-portal="student"] .main{max-width:1360px}
+body[data-portal="student"] .sidebar{
+  background:#142523!important;
+  border-inline-start:1px solid rgba(184,207,198,.13)!important;
+}
+body[data-portal="student"].light-mode .sidebar{
+  background:#fff!important;
+  border-inline-start-color:#e2eae5!important;
+}
+body[data-portal="student"] .sidebar .nav-btn.active{
+  background:rgba(139,200,185,.14)!important;
+  border-color:rgba(139,200,185,.28)!important;
+}
+body[data-portal="student"].light-mode .sidebar .nav-btn.active{
+  background:#eaf3ef!important;
+  border-color:#c9ded5!important;
+}
+body[data-portal="student"] .sidebar .nav-btn .nav-icon{
+  color:var(--primary-light);
+  background:rgba(139,200,185,.09);
+}
+body[data-portal="student"] .sidebar .nav-btn.active .nav-icon{
+  background:var(--primary-dark);
+  color:#fff;
+  box-shadow:none;
+}
+body[data-portal="student"] .sidebar-brand .brand-icon{
+  background:#286b60;
+  box-shadow:none;
+}
+body[data-portal="student"] .sidebar-brand .brand-title span{color:var(--primary)}
+body[data-portal="student"] .btn.primary,
+body[data-portal="student"] .student-home-primary{
+  background:var(--primary-dark)!important;
+  border-color:var(--primary-dark)!important;
+  color:#fff!important;
+}
+body[data-portal="student"].light-mode .btn.primary,
+body[data-portal="student"].light-mode .student-home-primary{
+  background:#256d61!important;
+  border-color:#256d61!important;
+}
+body[data-portal="student"] .student-home-welcome{
+  background:var(--bg-card);
+  border-color:var(--border);
+}
+body[data-portal="student"] .student-home-kicker,
+body[data-portal="student"] .library-flow-kicker{
+  color:var(--primary-light);
+}
+body[data-portal="student"].light-mode .student-home-kicker,
+body[data-portal="student"].light-mode .library-flow-kicker{
+  color:var(--primary);
+}
+body[data-portal="student"] .student-home-welcome h1 span{color:var(--primary-light)}
+body[data-portal="student"] .library-flow-header{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:none;
+}
+body[data-portal="student"] .library-branch-picker .branch-btn{
+  background:var(--bg-glass);
+  border-color:var(--border);
+  border-radius:10px;
+}
+body[data-portal="student"] .library-branch-picker .branch-btn.active{
+  background:rgba(139,200,185,.14);
+  border-color:var(--primary);
+  color:var(--text-main);
+}
+body[data-portal="student"].light-mode .library-branch-picker .branch-btn.active{
+  background:#e8f2ed;
+  border-color:#83b5a8;
+}
+
+/* The subject catalogue is deliberately quiet: no duplicate counts or repeated labels. */
+body[data-portal="student"] .subject-ui{margin-top:4px}
+body[data-portal="student"] .subject-ui-header{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:clamp(20px,3vw,30px);
+}
+body[data-portal="student"] .subject-ui-overline{
+  color:var(--primary-light);
+  font-size:.76rem;
+}
+body[data-portal="student"].light-mode .subject-ui-overline{color:var(--primary)}
+body[data-portal="student"] .subject-ui-header h2{
+  font:700 clamp(1.45rem,2.8vw,2rem)/1.5 "IBM Plex Sans Arabic",sans-serif;
+  letter-spacing:-.02em;
+}
+body[data-portal="student"] .subject-ui-header p{
+  color:var(--text-sub);
+  font-size:.92rem;
+  line-height:1.9;
+}
+body[data-portal="student"] .subject-ui-search{
+  min-height:52px;
+  margin:16px 0 18px;
+  padding:13px 16px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--bg-card);
+  color:var(--text-main);
+  font:400 .94rem "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-search::placeholder{color:var(--text-muted)}
+body[data-portal="student"] .subject-ui-grid{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));
+  gap:12px;
+}
+body[data-portal="student"] .subject-ui-card{
+  min-height:160px;
+  gap:12px;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--bg-card);
+  box-shadow:none;
+}
+body[data-portal="student"] .subject-ui-card:hover{
+  border-color:var(--primary);
+  background:var(--bg-glass);
+}
+body[data-portal="student"] .subject-ui-card-header{gap:11px}
+body[data-portal="student"] .subject-ui-emblem{
+  width:39px;
+  height:39px;
+  border-radius:11px;
+  border:0;
+  background:rgba(139,200,185,.13);
+  color:var(--primary-light);
+}
+body[data-portal="student"].light-mode .subject-ui-emblem{
+  background:#e8f2ed;
+  color:var(--primary);
+}
+body[data-portal="student"] .subject-ui-card h3{
+  font:700 1rem/1.5 "IBM Plex Sans Arabic",sans-serif;
+  color:var(--text-main);
+}
+body[data-portal="student"] .subject-ui-hint{
+  color:var(--text-sub);
+  font-size:.85rem;
+  line-height:1.75;
+}
+body[data-portal="student"] .subject-ui-footer{
+  padding-top:8px;
+  border-top:1px solid var(--border);
+}
+body[data-portal="student"] .subject-ui-footer .subject-ui-btn{
+  width:100%;
+  min-height:41px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg-glass);
+  color:var(--text-main);
+  font:600 .85rem "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-footer .subject-ui-btn:hover{
+  border-color:var(--primary);
+  background:rgba(139,200,185,.12);
+}
+body[data-portal="student"] .subject-ui-detail{
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:clamp(15px,2.5vw,24px);
+  background:var(--bg-card);
+}
+body[data-portal="student"] .subject-ui-detail-heading{
+  gap:12px;
+  margin-bottom:9px;
+}
+body[data-portal="student"] .subject-ui-detail-heading h2{
+  font:700 clamp(1.25rem,2.5vw,1.65rem)/1.5 "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-detail-heading .subject-ui-btn{
+  min-height:37px;
+  padding:7px 11px;
+  border:1px solid var(--border);
+  background:var(--bg-glass);
+  color:var(--text-sub);
+  border-radius:9px;
+  font:600 .8rem "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-detail>.subject-ui-hint{
+  margin:0 0 15px;
+  color:var(--text-sub);
+}
+body[data-portal="student"] .subject-ui-tabs{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:5px;
+  overflow-x:auto;
+  padding:7px 0 0;
+  margin:0 0 14px;
+  border-bottom:1px solid var(--border);
+  scrollbar-width:thin;
+}
+body[data-portal="student"] .subject-ui-tab{
+  flex:0 0 auto;
+  min-height:43px;
+  padding:9px 12px;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:var(--text-muted);
+  font:600 .82rem "IBM Plex Sans Arabic",sans-serif;
+  white-space:nowrap;
+}
+body[data-portal="student"] .subject-ui-tab:hover{
+  color:var(--text-main);
+  background:rgba(139,200,185,.07);
+}
+body[data-portal="student"] .subject-ui-tab.active{
+  color:var(--primary-light);
+  background:transparent;
+  border-bottom-color:var(--primary-light);
+}
+body[data-portal="student"].light-mode .subject-ui-tab.active{
+  color:var(--primary);
+  border-bottom-color:var(--primary);
+}
+body[data-portal="student"] .subject-ui-content-controls{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(160px,210px);
+  gap:10px;
+  margin:14px 0 4px;
+}
+body[data-portal="student"] .subject-ui-content-controls .subject-ui-search,
+body[data-portal="student"] .subject-ui-sort{
+  min-height:45px;
+  margin:0;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg-glass);
+  color:var(--text-main);
+  font:400 .84rem "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-group{
+  padding:17px 0 5px;
+  border-top:1px solid var(--border);
+}
+body[data-portal="student"] .subject-ui-group-heading{
+  justify-content:flex-start;
+  margin-bottom:9px;
+}
+body[data-portal="student"] .subject-ui-group-heading h3{
+  font:700 1.02rem/1.6 "IBM Plex Sans Arabic",sans-serif;
+  color:var(--text-main);
+}
+body[data-portal="student"] .subject-ui-group-hint{display:none}
+body[data-portal="student"] .subject-ui-resources{gap:0}
+body[data-portal="student"] .subject-ui-resource{
+  padding:13px 3px;
+  border:0;
+  border-bottom:1px solid var(--border);
+  border-radius:0;
+  background:transparent;
+}
+body[data-portal="student"] .subject-ui-resource:last-child{border-bottom:0}
+body[data-portal="student"] .subject-ui-resource-copy{gap:3px}
+body[data-portal="student"] .subject-ui-resource-copy strong{
+  color:var(--text-main);
+  font:600 .9rem/1.7 "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-resource-copy small{
+  color:var(--text-muted);
+  font-size:.76rem;
+  line-height:1.65;
+}
+body[data-portal="student"] .subject-ui-actions{gap:7px}
+body[data-portal="student"] .subject-ui-btn,
+body[data-portal="student"] .subject-ui-link{
+  min-height:36px;
+  padding:7px 11px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg-glass);
+  color:var(--text-sub);
+  font:600 .8rem "IBM Plex Sans Arabic",sans-serif;
+}
+body[data-portal="student"] .subject-ui-btn.primary{
+  background:var(--primary-dark);
+  border-color:var(--primary-dark);
+  color:#fff;
+}
+body[data-portal="student"] .subject-ui-link:hover,
+body[data-portal="student"] .subject-ui-btn:hover{
+  border-color:var(--primary);
+  color:var(--text-main);
+}
+body[data-portal="student"] .subject-ui-caveat{
+  margin-top:15px;
+  padding:0 13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--bg-glass);
+}
+body[data-portal="student"] .subject-ui-caveat summary{
+  padding:11px 0;
+  cursor:pointer;
+  color:var(--text-muted);
+  font-size:.8rem;
+  font-weight:600;
+}
+body[data-portal="student"] .subject-ui-caveat p{
+  margin:0 0 12px;
+  color:var(--text-sub);
+  font-size:.8rem;
+  line-height:1.8;
+}
+body[data-portal="student"] .subject-ui-notice,
+body[data-portal="student"] .subject-ui-empty{
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--bg-glass);
+  color:var(--text-sub);
+  font-size:.84rem;
+  line-height:1.8;
+}
+body[data-portal="student"] .subject-ui-crumb{
+  border-color:var(--border);
+  border-radius:9px;
+  background:var(--bg-glass);
+  color:var(--text-sub);
+  font:600 .8rem "IBM Plex Sans Arabic",sans-serif;
+}
+@media(max-width:700px){
+  body[data-portal="student"] .subject-ui-header{padding:18px}
+  body[data-portal="student"] .subject-ui-detail{padding:14px}
+  body[data-portal="student"] .subject-ui-grid{grid-template-columns:1fr}
+  body[data-portal="student"] .subject-ui-content-controls{grid-template-columns:1fr}
+  body[data-portal="student"] .subject-ui-resource{align-items:flex-start}
+  body[data-portal="student"] .subject-ui-actions{width:100%}
+  body[data-portal="student"] .subject-ui-actions>*{flex:1}
+}
