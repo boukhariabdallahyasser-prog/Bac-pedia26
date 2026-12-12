@@ -1246,3 +1246,184 @@ body[data-portal="discover"] .discovery-container :where(p,small){line-height:1.
     scroll-behavior:auto!important;animation:none!important;transition:none!important;
   }
 }
+
+
+/* Palette refresh — Midnight Blue + Soft Lavender. */
+body[data-portal]{
+  --bp-bg:#f5f6fb;
+  --bp-surface:#ffffff;
+  --bp-surface-2:#f5f5fc;
+  --bp-surface-3:#ebebf7;
+  --bp-ink:#20233f;
+  --bp-muted:#5d6380;
+  --bp-soft:#858aa5;
+  --bp-line:#e1e3f0;
+  --bp-primary:#6558d3;
+  --bp-primary-hover:#5547c1;
+  --bp-primary-soft:#efedff;
+  --bp-blue:#4d77b5;
+  --bp-blue-soft:#eaf0fb;
+  --bp-green:#328365;
+  --bp-danger:#b84f66;
+  --bp-warning:#966d33;
+  --bp-shadow:0 8px 24px rgba(39,39,83,.055);
+  --bp-shadow-lg:0 18px 48px rgba(39,39,83,.10);
+}
+body[data-portal]:not(.light-mode){
+  --bp-bg:#111426;
+  --bp-surface:#1a1e35;
+  --bp-surface-2:#202641;
+  --bp-surface-3:#29304e;
+  --bp-ink:#f1f1fc;
+  --bp-muted:#c1c4dc;
+  --bp-soft:#9298b8;
+  --bp-line:#303754;
+  --bp-primary:#b1a8ff;
+  --bp-primary-hover:#c4bdff;
+  --bp-primary-soft:#302c50;
+  --bp-blue:#a5c5f2;
+  --bp-blue-soft:#293653;
+  --bp-green:#83c6a5;
+  --bp-danger:#e18b9c;
+  --bp-warning:#d8ba81;
+  --bp-shadow:0 8px 24px rgba(0,0,0,.18);
+  --bp-shadow-lg:0 18px 48px rgba(0,0,0,.27);
+}
+
+/* Student dashboard feature panel */
+body[data-portal="student"] .bp-home-hero{
+  border-color:#4d478f;
+  background:linear-gradient(116deg,#25254d 0%,#343267 58%,#48427f 100%);
+}
+body[data-portal="student"] .bp-home-hero::before{
+  border-color:rgba(233,230,255,.17);
+  box-shadow:0 0 0 48px rgba(233,230,255,.04),0 0 0 96px rgba(233,230,255,.025);
+}
+body[data-portal="student"] .bp-home-eyebrow{color:#d0cbff}
+body[data-portal="student"] .bp-home-hero h1 span{color:#d7d2ff}
+body[data-portal="student"] .bp-home-hero p{color:#d9d8ef}
+body[data-portal="student"] .bp-home-primary{
+  background:#f5f4ff;color:#37316e;
+}
+body[data-portal="student"] .bp-home-primary:hover{background:#e6e2ff}
+body[data-portal="student"] .bp-home-secondary{
+  border-color:rgba(235,232,255,.34);
+  color:#f4f2ff;
+}
+body[data-portal="student"] .bp-home-branch{color:#d0cffa}
+body[data-portal="student"] .bp-home-branch strong{background:rgba(255,255,255,.13)}
+body[data-portal="student"] .bp-study-sheet{
+  border-color:rgba(255,255,255,.55);
+  background:#f8f7ff;
+  color:#28274b;
+}
+body[data-portal="student"] .bp-sheet-top{border-color:#e7e5f4;color:#74719b}
+body[data-portal="student"] .bp-sheet-title{color:#302e5c}
+body[data-portal="student"] .bp-sheet-line{background:#e7e5f4}
+body[data-portal="student"] .bp-sheet-footer{color:#68649b}
+body[data-portal="student"] .bp-sheet-dot{
+  background:#766bd8;box-shadow:0 0 0 5px #efedff;
+}
+
+/* Sidebar and selected navigation accents */
+body[data-portal] .sidebar .nav-btn.active{
+  background:var(--bp-primary-soft)!important;
+  color:var(--bp-primary);
+}
+body[data-portal] .sidebar .nav-btn.active .nav-icon{
+  color:var(--bp-primary);
+}
+body[data-portal] .sidebar-brand .brand-title span{color:var(--bp-primary)}
+body[data-portal] .sidebar-brand .brand-icon{
+  background:var(--bp-primary)!important;
+}
+
+/* Authentication panel */
+body[data-portal="login"] .login-story{
+  background:linear-gradient(145deg,#22234a 0%,#343366 58%,#4b4682 100%);
+}
+body[data-portal="login"] .login-story::after{
+  background:radial-gradient(circle,rgba(194,187,255,.20),transparent 65%);
+}
+body[data-portal="login"] .story-brand-icon{
+  background:#d9d4ff;color:#343064;
+}
+body[data-portal="login"] .story-brand b{color:#d5d0ff}
+body[data-portal="login"] .story-copy h2 em{color:#d5d0ff}
+body[data-portal="login"] .story-copy>p{color:#deddf3}
+body[data-portal="login"] .auth-visual{
+  border-color:rgba(225,222,255,.18);
+  background:rgba(20,20,52,.25);
+}
+body[data-portal="login"] .auth-visual-item{border-color:rgba(225,222,255,.13)}
+body[data-portal="login"] .auth-visual-orb{
+  background:#e5e1ff;color:#39336e;
+}
+body[data-portal="login"] .login-logo .brand-icon{
+  background:var(--bp-primary);color:#fff;
+}
+body[data-portal="login"] .auth-login-kicker{color:var(--bp-primary)}
+body[data-portal="login"] .auth-continue-icon{
+  background:var(--bp-primary-soft);color:var(--bp-primary);
+}
+
+/* Public library and search share the new violet identity. */
+body[data-portal="library"] .lp-brand-mark{
+  background:var(--bp-primary);color:#fff;
+}
+body[data-portal="library"] .lp-hero{
+  background:radial-gradient(ellipse at 12% 30%,color-mix(in srgb,var(--bp-primary) 12%,transparent),transparent 52%);
+}
+body[data-portal="library"] .lp-hero-copy h1 span{color:var(--bp-primary)}
+body[data-portal="library"] .lp-hero-copy h1 em{color:var(--bp-blue)}
+body[data-portal="library"] .lp-pill{
+  border-color:var(--bp-line);background:var(--bp-primary-soft);color:var(--bp-primary);
+}
+body[data-portal="library"] .lp-btn-primary{
+  background:var(--bp-primary);border-color:var(--bp-primary);color:#fff!important;
+}
+body[data-portal="discover"] .discovery-mark{
+  background:var(--bp-primary);color:#fff;
+}
+body[data-portal="discover"] .discovery-intro h1 span{color:var(--bp-primary)}
+body[data-portal="discover"] .discovery-open{
+  background:var(--bp-primary);color:#fff;
+}
+body[data-portal="discover"] .discovery-card:hover{
+  border-color:var(--bp-primary);
+}
+
+/* Shared buttons, focus rings, tabs and learning controls */
+body[data-portal] .btn.primary,
+body[data-portal] .btn.success,
+body[data-portal] .auth-submit,
+body[data-portal] .weekly-primary{
+  border-color:var(--bp-primary);
+  background:var(--bp-primary);
+  color:#fff;
+}
+body[data-portal] .btn.primary:hover,
+body[data-portal] .btn.success:hover,
+body[data-portal] .auth-submit:hover,
+body[data-portal] .weekly-primary:hover{
+  border-color:var(--bp-primary-hover);
+  background:var(--bp-primary-hover);
+  color:#fff;
+}
+body[data-portal="admin"] .portal-tabs button.active{
+  background:var(--bp-primary);color:#fff;
+}
+body[data-portal="admin"] .admin-action-card:hover,
+body[data-portal="admin"] .admin-action-card.active{
+  border-color:var(--bp-primary);background:var(--bp-primary-soft);
+}
+body[data-portal="student"] .subject-ui-tab.active{
+  background:var(--bp-primary-soft);border-color:var(--bp-primary-soft);
+  color:var(--bp-primary);
+}
+body[data-portal="student"] .subject-ui-btn.primary{
+  background:var(--bp-primary);border-color:var(--bp-primary);color:#fff;
+}
+body[data-portal] .bottom-nav button.active{
+  background:var(--bp-primary-soft);color:var(--bp-primary);
+}
