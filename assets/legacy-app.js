@@ -1216,7 +1216,7 @@ window.onCommunityAuthChanged?.();resetStudentData();renderAll();
         // Non-student entry points never touch student-only page elements.
         applyTheme();
       }
-      // Public library and search routes must remain browsable without a student session.
+      // Every feature route, including the library and search, requires a verified session.
       if(portal!=='landing')initSession();
       window.addEventListener('resize',()=>{
         if(!isMobileSidebar()){
