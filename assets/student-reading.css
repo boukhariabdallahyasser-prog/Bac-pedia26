@@ -1,0 +1,242 @@
+/* Student portal — quiet, reading-first layout. All existing tools and data remain available. */
+body[data-portal="student"]{
+  --bg-main:#101a2a;
+  --bg-card:#172438;
+  --bg-glass:#1b2a40;
+  --card-bg:#172438;
+  --text-main:#f1f5fb;
+  --text-sub:#c0ccdc;
+  --text-muted:#9eacc0;
+  --border:rgba(174,190,216,.16);
+  --shadow:0 8px 24px rgba(3,10,24,.10);
+  background:var(--bg-main);
+  line-height:1.75;
+}
+body[data-portal="student"].light-mode{
+  --bg-main:#f5f7fb;
+  --bg-card:#fff;
+  --bg-glass:#f7f9fd;
+  --card-bg:#fff;
+  --text-main:#17233a;
+  --text-sub:#4b5b73;
+  --text-muted:#718097;
+  --border:#e1e7f0;
+  --shadow:0 7px 22px rgba(30,48,80,.045);
+}
+body[data-portal="student"] #bgCanvas{opacity:.10}
+body[data-portal="student"] .main{
+  width:100%;
+  max-width:1320px;
+  padding:26px clamp(16px,3vw,42px) 112px;
+}
+body[data-portal="student"] .topbar{
+  top:9px;
+  padding:10px 14px;
+  border-radius:14px;
+  border-color:var(--border);
+  box-shadow:none;
+  backdrop-filter:blur(12px);
+  margin-bottom:24px;
+}
+body[data-portal="student"] .top-title h2{
+  font-size:clamp(1.05rem,2vw,1.35rem);
+  letter-spacing:0;
+}
+body[data-portal="student"] .top-title p{
+  color:var(--text-muted);
+  font-size:.78rem;
+}
+body[data-portal="student"] .page.active{animation:none}
+body[data-portal="student"] .page > .section-head{
+  align-items:flex-start;
+  margin:10px 0 20px;
+  gap:14px;
+}
+body[data-portal="student"] .page .section-head h2{
+  font-size:clamp(1.2rem,2.2vw,1.55rem);
+  line-height:1.5;
+  letter-spacing:0;
+}
+body[data-portal="student"] .page .section-head p{
+  max-width:68ch;
+  margin-top:5px;
+  color:var(--text-sub);
+  font-size:.88rem;
+  line-height:1.85;
+}
+body[data-portal="student"] .page p{
+  line-height:1.85;
+}
+body[data-portal="student"] .page .muted{
+  color:var(--text-sub);
+  font-size:.87rem;
+  line-height:1.85;
+}
+body[data-portal="student"] .card,
+body[data-portal="student"] .portal-panel{
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--bg-card);
+  box-shadow:none;
+  backdrop-filter:none;
+  padding:clamp(15px,2vw,21px);
+  transition:border-color .16s ease;
+}
+body[data-portal="student"] .card:hover,
+body[data-portal="student"] .portal-panel:hover{
+  transform:none;
+  box-shadow:none;
+  border-color:rgba(132,145,190,.42);
+}
+body[data-portal="student"] .card h3{
+  margin-bottom:8px;
+  font-size:1rem;
+  line-height:1.55;
+}
+body[data-portal="student"] .grid,
+body[data-portal="student"] .grid-2,
+body[data-portal="student"] .grid-3,
+body[data-portal="student"] .grid-auto{
+  gap:14px;
+}
+body[data-portal="student"] .btn,
+body[data-portal="student"] .ctrl-btn,
+body[data-portal="student"] .round-btn{
+  box-shadow:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+body[data-portal="student"] .btn:hover,
+body[data-portal="student"] .ctrl-btn:hover,
+body[data-portal="student"] .round-btn:hover{
+  transform:none;
+  box-shadow:none;
+}
+body[data-portal="student"] .input,
+body[data-portal="student"] .select,
+body[data-portal="student"] .textarea,
+body[data-portal="student"] .small-input{
+  border-radius:10px;
+  border-color:var(--border);
+  background:var(--bg-glass);
+  line-height:1.65;
+}
+body[data-portal="student"] .sidebar{
+  box-shadow:none;
+}
+body[data-portal="student"] .sidebar .nav-btn{
+  min-height:48px;
+  border-radius:11px!important;
+}
+body[data-portal="student"] .sidebar .nav-btn .nav-label small{
+  font-size:.66rem;
+  opacity:.82;
+}
+body[data-portal="student"] .student-home-welcome{
+  max-width:1050px;
+  min-height:0;
+  margin:8px 0 0;
+  padding:clamp(24px,4vw,40px);
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--bg-card);
+  box-shadow:none;
+}
+body[data-portal="student"] .student-home-welcome:after{display:none}
+body[data-portal="student"] .student-home-welcome h1{
+  margin:15px 0 10px;
+  font-size:clamp(2rem,4.6vw,3.35rem);
+  line-height:1.38;
+  letter-spacing:-.025em;
+}
+body[data-portal="student"] .student-home-welcome>p{
+  max-width:65ch;
+  font-size:.97rem;
+  line-height:1.9;
+}
+body[data-portal="student"] .student-home-primary{
+  margin-top:22px;
+  box-shadow:none;
+}
+body[data-portal="student"] .student-home-flow{
+  margin-top:30px;
+  padding-top:17px;
+  font-size:.8rem;
+}
+body[data-portal="student"] .chapters-hero{
+  border-radius:15px;
+  box-shadow:none;
+}
+body[data-portal="student"] .chapter-visual{
+  opacity:.62;
+}
+body[data-portal="student"] .ai-connection-banner{
+  border-radius:13px;
+  box-shadow:none;
+}
+body[data-portal="student"] .context-strip{
+  margin-block:14px 18px;
+  gap:9px;
+}
+body[data-portal="student"] .context-pill{
+  border-radius:11px;
+  box-shadow:none;
+}
+body[data-portal="student"] .student-secondary-details{
+  margin:18px 0;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--bg-card);
+}
+body[data-portal="student"] .student-secondary-details>summary{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  padding:12px 15px;
+  cursor:pointer;
+  list-style:none;
+  color:var(--text-sub);
+  font-size:.88rem;
+  font-weight:800;
+}
+body[data-portal="student"] .student-secondary-details>summary::-webkit-details-marker{display:none}
+body[data-portal="student"] .student-secondary-details>summary::after{
+  content:"+";
+  margin-inline-start:auto;
+  color:var(--text-muted);
+  font-size:1.2rem;
+  font-weight:500;
+}
+body[data-portal="student"] .student-secondary-details[open]>summary{
+  border-bottom:1px solid var(--border);
+  color:var(--text-main);
+}
+body[data-portal="student"] .student-secondary-details[open]>summary::after{content:"−"}
+body[data-portal="student"] .student-secondary-details-body{padding:15px}
+body[data-portal="student"] .student-secondary-details-body>.card{margin:0}
+body[data-portal="student"] #approvedResourcesSection{margin:0}
+body[data-portal="student"] #approvedResourcesSection .portal-heading{margin:0 0 14px}
+body[data-portal="student"] #approvedResourcesSection .portal-heading h2{
+  font-size:1.15rem;
+  line-height:1.5;
+}
+body[data-portal="student"] #approvedResourcesSection .portal-heading p{
+  max-width:65ch;
+  font-size:.86rem;
+}
+@media(max-width:760px){
+  body[data-portal="student"] .main{padding:13px 13px calc(105px + env(safe-area-inset-bottom,0px))}
+  body[data-portal="student"] .topbar{margin-bottom:17px}
+  body[data-portal="student"] .student-home-welcome{padding:22px 18px}
+  body[data-portal="student"] .student-home-welcome h1{font-size:clamp(1.85rem,8vw,2.55rem)}
+  body[data-portal="student"] .student-home-flow{gap:8px;margin-top:23px;font-size:.73rem}
+  body[data-portal="student"] .page .section-head{margin:8px 0 16px}
+  body[data-portal="student"] .grid-2,
+  body[data-portal="student"] .grid-3{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-portal="student"] *,
+  body[data-portal="student"] *::before,
+  body[data-portal="student"] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
