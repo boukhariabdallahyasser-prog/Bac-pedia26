@@ -64,3 +64,12 @@ body.public-mode:not(.authenticated):not(.auth-modal-open){overflow-y:auto!impor
 body.public-mode:not(.authenticated):not(.auth-modal-open) .landing{height:auto;min-height:100vh;overflow-x:clip;overflow-y:visible}
 body.public-mode.auth-modal-open{overflow:hidden!important}
 .landing section[id]{scroll-margin-top:40px}
+
+/* Account gate for the dedicated library route: no feature content flashes before session verification. */
+body[data-portal="library"]:not(.portal-authenticated) #publicLanding{visibility:hidden!important}
+body[data-portal="library"]:not(.portal-authenticated)::after{
+  content:"جارٍ التحقق من حسابك للوصول إلى المكتبة...";
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  padding:28px;background:#080d1d;color:#e7eaff;text-align:center;
+  font:800 1rem/1.9 "IBM Plex Sans Arabic",Tajawal,Arial,sans-serif
+}
