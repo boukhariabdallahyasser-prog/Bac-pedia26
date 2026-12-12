@@ -48,7 +48,7 @@ assert.match(landing,/id="authEntry"/,'Root must be a focused authentication ent
 assert.match(landing,/location.replace\('\/login\/'\+location.search\+location.hash\)/,
  'The root route must forward authentication callbacks to the dedicated auth page.');
 assert.match(landing,/href="\/login\/"/);
-assert.doesNotMatch(landing,/href="\\/library\\/"|href="\\/discover\\/"/,
+assert.doesNotMatch(landing,/href="\/library\/"|href="\/discover\/"/,
  'Root must not expose feature links before sign-in.');
 assert.doesNotMatch(landing,/data-public-branch=|id="publicBranchGrid"|id="publicExplorerDetail"/,
  'The root route must not contain feature catalogues.');
