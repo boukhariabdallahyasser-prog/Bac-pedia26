@@ -635,14 +635,60 @@
       if(desc)desc.textContent=live?'الإعداد موجود في الخادم. يتأكد عمل النموذج عند إرسال أول طلب بنجاح، وقد تحتاج مفتاحاً صالحاً.':aiBackendState==='checking'?'نتحقق من إعدادات الخادم قبل عرض الأدوات التوليدية.':aiBackendReason;
     }
     function renderHomeSummary(){
-      const subjects=getNormalSubjects(),avg=subjects.length?Math.round(subjects.reduce((a,x)=>a+Math.min(100,Math.max(0,Number(state.progress[x.id])||0)),0)/subjects.length):0;
-      if($('#homeProgressValue'))$('#homeProgressValue').textContent=avg+'%';
-      if($('#homeProgressFill'))$('#homeProgressFill').style.width=avg+'%';
-      const remaining=(state.tasks||[]).filter(t=>!t.done).length;
-      if($('#homeTasksValue'))$('#homeTasksValue').textContent=String(remaining);
-      if($('#homeTasksSubtitle'))$('#homeTasksSubtitle').textContent=remaining?'مهام متبقية من قائمة مراجعتك':'لا توجد مهام متبقية، أضف هدفاً جديداً';
+      const greeting=$('#homeWelcomeTitle');
+      if(greeting){
+        const name=String(state.user?.name||'').trim().split(/\s+/)[0];
+        greeting.textContent=name?'مرحباً، '+name:'مرحباً بك';
+      }
       const branchLabel=$('#homeBranchLabel');
       if(branchLabel)branchLabel.textContent=branches[state.branch]?.name||'الشعبة المختارة';
+
+      const tasks=Array.isArray(state.tasks)?state.tasks:[];
+      const remaining=tasks.filter(task=>!task.done);
+      const taskCaption=$('#homeTaskCaption');
+      if(taskCaption)taskCaption.textContent=remaining.length
+        ? 'لديك '+remaining.length+' مهام غير مكتملة في قائمتك.'
+        : 'قائمتك فارغة حالياً. أضف مهمة صغيرة لتبدأ.';
+      const taskList=$('#homeTasksList');
+      if(taskList){
+        if(!remaining.length){
+          taskList.innerHTML='<div class="bp-empty-state"><p>لا توجد مهام غير مكتملة الآن.</p><button type="button" class="bp-inline-action" onclick="showPage(\'planner\')">أضف مهمة إلى المخطط</button></div>';
+        }else{
+          const visible=remaining.slice(0,4);
+          taskList.innerHTML=visible.map(task=>{
+            const index=tasks.indexOf(task);
+            const label=escapeHtml(task.text||'مهمة بدون عنوان');
+            return '<label class="bp-task-row"><input type="checkbox" aria-label="إكمال: '+label+'" onchange="state.tasks['+index+'].done=this.checked;saveState();renderTasks();renderHomeSummary()"><span>'+label+'</span></label>';
+          }).join('');
+          if(remaining.length>visible.length){
+            taskList.insertAdjacentHTML('beforeend','<button type="button" class="bp-list-more" onclick="showPage(\'planner\')">عرض '+(remaining.length-visible.length)+' مهام أخرى</button>');
+          }
+        }
+      }
+
+      const subjects=getNormalSubjects().map(subject=>{
+        const progress=Math.max(0,Math.min(100,Number(state.progress?.[subject.id])||0));
+        return {...subject,progress};
+      }).sort((a,b)=>a.progress-b.progress);
+      const subjectsCaption=$('#homeSubjectsCaption');
+      if(subjectsCaption)subjectsCaption.textContent='التقدم الذي سجلته لكل مادة، وليس نسبة إكمال المنهاج الرسمي.';
+      const subjectsList=$('#homeSubjectsList');
+      if(subjectsList){
+        if(!subjects.length){
+          subjectsList.innerHTML='<p class="bp-empty-state">لا توجد مواد متاحة للشعبة المختارة حالياً.</p>';
+        }else{
+          const visible=subjects.slice(0,5);
+          subjectsList.innerHTML=visible.map(subject=>{
+            const label=escapeHtml(subject.name);
+            return '<div class="bp-subject-progress-row"><div class="bp-subject-progress-heading"><span>'+label+'</span><strong>'+subject.progress+'%</strong></div><div class="bp-subject-progress-track" role="progressbar" aria-label="التقدم المسجل في '+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+subject.progress+'"><span style="width:'+subject.progress+'%"></span></div></div>';
+          }).join('');
+          if(subjects.length>visible.length){
+            subjectsList.insertAdjacentHTML('beforeend','<button type="button" class="bp-list-more" onclick="showPage(\'progress\')">عرض تقدم جميع المواد</button>');
+          }
+        }
+      }
+      const focusDone=$('#homeFocusDone');
+      if(focusDone)focusDone.textContent=String(Math.max(0,Number(state.focusDone)||0));
     }
     function setAIStatus(message, type='info'){
       const line=$('#aiStatusLine');
