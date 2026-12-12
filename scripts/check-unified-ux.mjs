@@ -10,8 +10,10 @@ for(const script of scripts){
  assert.equal(result.status,0,script+' syntax: '+result.stderr);
 }
 const student=read('student/index.html'),admin=read('admin/index.html'),contributor=read('contributor/index.html');
-assert.match(student,/كل مادة واضحة/);
-assert.match(student,/وكل مورد في مكانه/);
+assert.match(student,/id="homeWelcomeTitle"/);
+assert.match(student,/id="homeTasksList"/);
+assert.match(student,/id="homeSubjectsList"/);
+assert.match(student,/id="homeFocusDone"/);
 assert.match(student,/id="libraryBranchPicker"/);
 assert.match(student,/id="branchGrid"/);
 assert.match(student,/id="subjectOrganized"/);
@@ -22,7 +24,8 @@ assert.doesNotMatch(sidebar,/branchGrid|subBranchRow|sidebarBranches|statTotal/,
 const planner=student.slice(student.indexOf('id="page-planner"'),student.indexOf('id="page-practice"'));
 assert.match(planner,/id="weeklyStudio"/);
 const home=student.slice(student.indexOf('id="page-home"'),student.indexOf('id="page-chapters"'));
-assert.doesNotMatch(home,/branchGrid|study-launcher-subject|weeklyStudio|statTotal/);
+assert.doesNotMatch(home,/bp-home-hero|bp-study-sheet|bp-home-stats|branchGrid|study-launcher-subject|weeklyStudio|statTotal/,
+ 'The student home must be a working dashboard, not a promotional hero or duplicated browser.');
 assert.match(admin,/data-admin-shortcut="library"/);
 assert.match(admin,/data-admin-shortcut="resources"/);
 assert.match(admin,/id="adminMoreSections"/);
