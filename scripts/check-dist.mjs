@@ -14,7 +14,7 @@ const studentHtml=fs.readFileSync(path.join(root,'student/index.html'),'utf8');
 const contributorHtml=fs.readFileSync(path.join(root,'contributor/index.html'),'utf8');
 const adminHtml=fs.readFileSync(path.join(root,'admin/index.html'),'utf8');
 for(const [name,markup,expected,excluded] of [
-  ['landing',html,'publicLanding',['loginGate','page-home','page-admin','page-collaborate']],
+  ['landing',html,'authEntry',['loginGate','page-home','page-admin','page-collaborate']],
   ['library',libraryHtml,'publicBranchGrid',['loginGate','page-home','page-admin','page-collaborate']],
   ['discover',discoverHtml,'discoveryForm',['loginGate','page-home','page-admin','page-collaborate']],
   ['login',loginHtml,'loginGate',['publicLanding','page-home','page-admin','page-collaborate']],
@@ -27,11 +27,13 @@ for(const [name,markup,expected,excluded] of [
   if(!markup.includes('data-portal="'+name+'"'))throw Error('Built '+name+' route has wrong role');
 }
 
-if(!/<script[^>]+type="module"[^>]+src="\/assets\//.test(html)&&!/<script[^>]+src="\/assets\/[^"]+"[^>]+type="module"/.test(html)){
-  throw Error('No bundled JS module in built HTML');
+if(!/<script[^>]+type="module"[^>]+src="\\/assets\\//.test(loginHtml)&&!/<script[^>]+src="\\/assets\\/[^"]+"[^>]+type="module"/.test(loginHtml)){
+  throw Error('No bundled JS module in the built authentication page');
 }
-if(/\/src\/main\.js/.test(html))throw Error('Uncompiled Vite entrypoint in build');
-const cssPaths=[...html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map(m=>m[1]).filter(p=>p.startsWith('/'));
+if(/\\/src\\/main\\.js/.test(loginHtml))throw Error('Uncompiled Vite entrypoint in build');
+if(!html.includes("location.replace('/login/'+location.search+location.hash)"))throw Error('Root route does not forward to authentication');
+if(html.includes('href="/library/"')||html.includes('id="publicLanding"'))throw Error('Root route exposes public features before authentication');
+const cssPaths=[...loginHtml.matchAll(/<link[^>]+href="([^"]+\\.css)"/g)].map(m=>m[1]).filter(p=>p.startsWith('/'));
 if(!cssPaths.length)throw Error('No independently loadable production CSS link');
 let cssText='';
 for(const asset of cssPaths){
@@ -42,7 +44,7 @@ for(const asset of cssPaths){
 if(!cssText.includes('.chapter-context')||!cssText.includes('.login-gate'))throw Error('Missing chapter or login styles in compiled CSS');
 for(const selector of ['.portal-notification-entry','.portal-notification-toolbar','.portal-notification-count'])if(!cssText.includes(selector))throw Error('Missing admin notification style: '+selector);
 for(const selector of ['.landing','.lp-hero','.auth-role-switch','.comm-study-card','.comm-deck-grid','.portal-metrics','.sidebar .nav-btn'])if(!cssText.includes(selector))throw Error('Missing public/community style: '+selector);
-if(!html.includes('id="publicLanding"')||html.includes('id="loginGate"'))throw Error('Public landing must not contain login form');
+if(!html.includes('id="authEntry"')||html.includes('id="loginGate"'))throw Error('Root must be an auth redirect shell, not a feature landing page');
 for(const marker of ['id="loginGate"','id="loginEmailInput"','id="signupEmailInput"','id="passwordRecoveryPanel"'])
   if(!loginHtml.includes(marker))throw Error('Missing login interface: '+marker);
 const loginStylePaths=[...loginHtml.matchAll(/<link[^>]+href="([^"]+\.css)"/g)]
@@ -53,7 +55,7 @@ for(const href of loginStylePaths){
   if(!fs.existsSync(filename))throw Error('Login has a broken built stylesheet: '+href);
   loginStyles+=fs.readFileSync(filename,'utf8');
 }
-if(!loginStyles.includes('.auth-visual')||!loginStyles.includes('.auth-submit'))
+if(!loginStyles.includes('.auth-visual')||!loginStyles.includes('.auth-submit')||!loginStyles.includes('.auth-continue-note'))
   throw Error('Dedicated premium auth styles were not bundled');
 for(const [role,markup] of [['student',studentHtml],['contributor',contributorHtml],['admin',adminHtml]])
   if(!markup.includes('class="app-shell"'))throw Error('Built '+role+' is missing app shell');
