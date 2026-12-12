@@ -1,4 +1,4 @@
-/* CI-only visual smoke check. Renders the minimal public home, guided library,
+/* CI-only visual smoke check. Renders the authentication entry, guided library, and login pages in Chromium. */
    and login pages in Chromium. Rejects 390px overflow or missing primary content. */
 import {writeFileSync,unlinkSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -22,7 +22,7 @@ const html=[
 ' if(completed){clearInterval(timer);return}',
 ' const d=frame.contentDocument,w=frame.contentWindow;if(!d||!w||!d.body)return;',
 ' const doc=d.documentElement;',
-" const ready=type==='landing'?(!!d.querySelector('#lpHeroTitle')&&!d.querySelector('#publicBranchGrid')&&!!d.querySelector('.lp-hero-actions a[href=\"/library/\"]')):type==='library'?(d.querySelectorAll('#publicBranchGrid [data-public-branch]').length===6&&d.querySelectorAll('#publicExplorerDetail .public-subject-card').length>0):!!d.querySelector('#loginEmailInput');",
+ " const ready=(type==='entry'||type==='login')?(!!d.querySelector('#loginEmailInput')&&d.body.dataset.portal==='login'):type==='library'?(d.querySelectorAll('#publicBranchGrid [data-public-branch]').length===6&&d.querySelectorAll('#publicExplorerDetail .public-subject-card').length>0):false;",
 " if(!ready)return;const main=type==='library'?d.querySelector('#publicExploreTitle'):d.querySelector('.login-card');",
 ' const rect=main?.getBoundingClientRect();',
 " const stats={type,width:w.innerWidth,portal:d.body.dataset.portal,documentWidth:doc.scrollWidth,mainWidth:rect?.width||0,mainHeight:rect?.height||0,publicBranches:d.querySelectorAll('#publicBranchGrid [data-public-branch]').length,subjectCards:d.querySelectorAll('#publicExplorerDetail .public-subject-card').length,scrollable:doc.scrollHeight>doc.clientHeight};",
