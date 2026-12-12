@@ -39,21 +39,21 @@ assert.doesNotMatch(planner,/weeklyStudioDisclosure/);
 const legacy=read('assets/legacy-app.js');
 const community=read('assets/community.js');
 const sessionRestore=legacy.slice(legacy.indexOf('async function initStudentAuth()'),legacy.indexOf('function enterAsGuest()'));
-assert.match(sessionRestore,/withTimeout\\(auth\\.auth\\.getSession\\(\\),12000/,
+assert.match(sessionRestore,/withTimeout\(auth\.auth\.getSession\(\),12000/,
  'A slow Supabase session restore must have a finite timeout.');
-assert.match(sessionRestore,/await applyStudentSession\\(data\\.session\\)/,
+assert.match(sessionRestore,/await applyStudentSession\(data\.session\)/,
  'A restored Supabase session must open the workspace without a second blocking identity request.');
-assert.doesNotMatch(sessionRestore,/auth\\.auth\\.getUser\\(\\)/,
+assert.doesNotMatch(sessionRestore,/auth\.auth\.getUser\(\)/,
  'A redundant getUser request must not keep the whole workspace hidden.');
 const sessionApply=legacy.slice(legacy.indexOf('async function applyStudentSession('),legacy.indexOf('async function initStudentAuth()'));
-assert.match(sessionApply,/document\\.body\\.dataset\\.portal==='student'[\\s\\S]{0,500}portal-authorized/,
+assert.match(sessionApply,/document\.body\.dataset\.portal==='student'[\s\S]{0,500}portal-authorized/,
  'A verified student session must reveal the ordinary student workspace immediately.');
 const roleCheck=community.slice(community.indexOf('async function refreshPortalRole()'),community.indexOf('async function loadApprovedResources()'));
-assert.match(roleCheck,/withTimeout\\(Promise\\.all\\(/,
+assert.match(roleCheck,/withTimeout\(Promise\.all\(/,
  'Role lookups must be time-bounded.');
-assert.match(roleCheck,/currentPortal==='student'&&user\\(\\)\\?\\.id===id/,
+assert.match(roleCheck,/currentPortal==='student'&&user\(\)\?\.id===id/,
  'A role lookup failure must not block an authenticated student workspace.');
-assert.match(roleCheck,/Contributor\\/admin pages remain fail-closed/,
+assert.match(roleCheck,/Contributor\/admin pages remain fail-closed/,
  'Elevated contributor/admin pages must still fail closed when role verification fails.');
 assert.match(legacy,/libraryAliases=\{files:'all',papers:'bac',exercises:'exercises'\}/);
 assert.match(legacy,/function safePortalReturnPath\(candidate\)/);
