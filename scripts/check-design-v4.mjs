@@ -41,7 +41,7 @@ for(const [path,role,target] of docs){
  if(path!=='index.html')assert.ok(html.includes('IBM+Plex+Sans+Arabic'),'Font not loaded '+path);
  assert.match(html,/<meta name="viewport"/);
  const assets=[...html.matchAll(/<link[^>]*href="([^"]+\.css)"/g)].map(x=>x[1]);
- assert.equal(assets.filter(x=>x==='/assets/design-system-v4.css').length,1,'Duplicate visual CSS '+path);
+ assert.equal(assets.filter(x=>x==='/assets/design-system-v4.css').length,path==='index.html'?0:1,'Unexpected visual CSS count '+path);
 }
 const landing=read('index.html');
 const library=read('library/index.html');
