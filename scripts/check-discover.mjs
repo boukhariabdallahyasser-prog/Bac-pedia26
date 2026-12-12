@@ -65,7 +65,9 @@ assert.ok(doc.includes('/assets/bac-index.js'));
 assert.ok(!doc.includes('service_role'));
 assert.ok(!file('assets/discover.js').includes('getStudentAuth'),'Public search must never request private session');
 assert.match(file('vite.config.js'),/discover:resolve\('discover\/index.html'\)/);
-for(const role of ['index.html','login/index.html','student/index.html','contributor/index.html','admin/index.html'])
- assert.ok(file(role).includes('href="/discover/"'),'No public search entry on '+role);
+for(const role of ['student/index.html','contributor/index.html','admin/index.html'])
+ assert.ok(file(role).includes('href="/discover/"'),'Missing signed-in search entry on '+role);
+for(const role of ['index.html','login/index.html'])
+ assert.ok(!file(role).includes('href="/discover/"'),'Authentication entry must not expose search before sign-in: '+role);
 assert.match(file('assets/student-launchpad.js'),/بحث شامل في الملفات/);
 console.log('Public BAC search passed:',indexed.length,'real unique resources,',pdfs.length,'PDFs,',examples.length,'BAC archive items and all six branch checks.');

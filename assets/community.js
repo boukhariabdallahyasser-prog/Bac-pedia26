@@ -90,6 +90,9 @@ async function refreshPortalRole(){
    ['contributor','applicant'].includes(ownerRole)?'contributor':'student';
  if(ownerRole!=='admin')stopAdminRealtime();
  const currentPortal=document.body.dataset.portal||'landing';
+ // Library and search are authenticated feature routes, not role dashboards.
+ // Keep users on their requested destination; only role-specific portals redirect.
+ if(!['student','contributor','admin'].includes(currentPortal))return ownerRole;
  // HTML and primary routes are physically separate, and the server-side
  // Supabase RLS checks above are the authority for each user's role.
  if(currentPortal!==expected){
@@ -951,7 +954,7 @@ window.refreshPortalRole=refreshPortalRole;
 window.renderCommunity=()=>{if(user()&&['contributor','applicant'].includes(ownerRole))void loadContributor();};
 window.renderApprovedResources=()=>{if(user()&&ownerRole==='student')void loadApprovedResources();};
 window.renderAdmin=()=>{if(user()&&ownerRole==='admin')void loadAdmin();};
-window.onCommunityAuthChanged=()=>{if(!user()){resetSession();if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');return;}void refreshPortalRole();};
+window.onCommunityAuthChanged=()=>{if(!user()){resetSession();return;}if(['student','contributor','admin'].includes(document.body.dataset.portal))void refreshPortalRole();};
 $('collaboratorApplyForm')?.addEventListener('submit',event=>void sendApplication(event));
 $('collabResourceForm')?.addEventListener('submit',event=>void saveResource(event));
 $('collabSaveDraft')?.addEventListener('click',()=>void saveDraft());
@@ -967,5 +970,5 @@ document.querySelectorAll('[data-admin-shortcut]').forEach(button=>button.addEve
  adminTab=button.dataset.adminShortcut;renderAdmin();
  $('adminList')?.scrollIntoView({behavior:'smooth',block:'start'});
 }));
-if(user())void refreshPortalRole(); // Handles sessions restored before this classic script was loaded.
+if(user()&&['student','contributor','admin'].includes(document.body.dataset.portal))void refreshPortalRole(); // Restore role only on the three role-specific dashboards.
 })();

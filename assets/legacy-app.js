@@ -840,6 +840,7 @@
       // Standalone /login/ is the actual authentication page, not a popup.
       if(document.body.dataset.portal==='login')showModal=true;
       const gate=$('#loginGate');
+      document.body.classList.remove('portal-authenticated');
       if(!gate)return;
       document.body.classList.remove('authenticated');
       document.body.classList.add('public-mode');
@@ -862,7 +863,7 @@
       requestAnimationFrame(()=>$('#'+(tab==='signup'?'signupNameInput':'loginEmailInput'))?.focus({preventScroll:true}));
     }
     function closeAuthModal(){
-      if(document.body.dataset.portal==='login'){location.assign('/');return;}
+      if(document.body.dataset.portal==='login')return;
       if(studentAuthUser)return;
       $('#loginGate')?.classList.add('hidden');
       document.body.classList.remove('auth-modal-open');
@@ -957,21 +958,46 @@
       else resetStudentData();
       renderAll();
     }
+    function safePortalReturnPath(candidate){
+      const fallback='/student/';
+      let target;
+      try{target=new URL(String(candidate||fallback),location.origin)}catch{return fallback}
+      if(target.origin!==location.origin)return fallback;
+      const allowed=['/student/','/library/','/discover/','/contributor/','/admin/'];
+      if(!allowed.some(prefix=>target.pathname===prefix.slice(0,-1)||target.pathname.startsWith(prefix)))return fallback;
+      return target.pathname+target.search+target.hash;
+    }
+    function getPostAuthDestination(){
+      return safePortalReturnPath(new URLSearchParams(location.search).get('next')||'/student/');
+    }
+    function redirectToLogin(){
+      if(document.body.dataset.portal==='login')return;
+      const requested=safePortalReturnPath(location.pathname+location.search+location.hash);
+      location.replace('/login/?next='+encodeURIComponent(requested));
+    }
+    function redirectAfterLogin(){
+      if(document.body.dataset.portal!=='login')return false;
+      location.replace(getPostAuthDestination());
+      return true;
+    }
+
     async function applyStudentSession(session){
       const u=session?.user||null;
-      if(!u){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');return;}
+      if(!u){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();return;}
       if(!u.email_confirmed_at){
         studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();
         renderAll();renderSession();openLoginGate();
         showAuthNotice('يرجى تأكيد البريد الإلكتروني قبل فتح حسابك.','warning');
         if(studentAuth)void studentAuth.auth.signOut().catch(error=>console.warn('Unconfirmed session sign-out failed:',error));
-        if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');
+        if(document.body.dataset.portal!=='login')redirectToLogin();
         return;
       }
       resetStudentData();studentAuthUser=u;state.guest=false;
+      document.body.classList.add('portal-authenticated');
       state.user={name:u.user_metadata?.full_name||u.email?.split('@')[0]||'طالب',email:u.email,mode:'supabase'};
       renderAll();renderSession();closeLoginGate();
       window.onCommunityAuthChanged?.();
+      if(redirectAfterLogin())return;
       // Roles come from RLS-protected database rows, not user-editable signup metadata.
       // Enter immediately; cloud hydration and last-activity tracking must not block the interface.
       void loadStudentProgress().catch(error=>console.warn('Progress hydration failed:',error));
@@ -983,7 +1009,7 @@
       const note=$('#authSetupNotice');
       if(!auth){
         if(note)note.textContent='تعذّر الاتصال بخدمة الحسابات. أعد تحميل الصفحة أو تواصل مع إدارة المنصة.';
-        studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');return;
+        studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();return;
       }
       if(note)note.textContent='';
       let recoveryFlow=/(?:^|[&#?])type=recovery(?:&|$)/i.test(location.hash+location.search);
@@ -994,7 +1020,7 @@
           setTimeout(()=>{openLoginGate(true);completePasswordRecovery();},0);
           return;
         }
-        if(event==='SIGNED_OUT'){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();window.onCommunityAuthChanged?.();renderAll();renderSession();openLoginGate();if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');return;}
+        if(event==='SIGNED_OUT'){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();window.onCommunityAuthChanged?.();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();return;}
         if((event==='SIGNED_IN'||event==='USER_UPDATED')&&!recoveryFlow)setTimeout(()=>{if(session?.user?.id!==studentAuthUser?.id)void applyStudentSession(session);},0);
       });
       const {data,error}=await auth.auth.getSession();
@@ -1019,7 +1045,7 @@
           await applyStudentSession({...data.session,user:verified.data.user});
         }
       }
-      else if(!studentAuthUser){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(!['landing','login'].includes(document.body.dataset.portal))window.location.replace('/');}
+      else if(!studentAuthUser){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();}
     }
 
     function enterAsGuest(){
@@ -1063,7 +1089,7 @@
         const {data,error}=await auth.auth.signUp({
           email,password,
           options:{
-            emailRedirectTo:location.origin+location.pathname,
+            emailRedirectTo:location.origin+'/login/?next='+encodeURIComponent(getPostAuthDestination()),
             data:{full_name:fullName,signup_intent:signupIntent,...contributorInfo}
           }
         });
@@ -1116,7 +1142,7 @@
       if(!/^\S+@\S+\.\S+$/.test(email)){showToast('اكتب بريدك الإلكتروني أولاً','warning');return;}
       setAuthBusy(true);
       try{
-        const {error}=await auth.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+        const {error}=await auth.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/login/?next='+encodeURIComponent(getPostAuthDestination())});
         showToast(error?authErrorMessage(error):'إذا كان البريد مسجلاً فستصلك رسالة لاستعادة كلمة المرور',error?'warning':'success');
       }catch(error){showToast(authErrorMessage(error),'warning');}
       finally{setAuthBusy(false);}
@@ -1126,7 +1152,9 @@
       if(studentAuth){const {error}=await studentAuth.auth.signOut();if(error){showToast(authErrorMessage(error),'warning');return;}}
       studentAuthUser=null;state.user=null;state.guest=false;state.page='home';
 window.onCommunityAuthChanged?.();resetStudentData();renderAll();
-      renderSession();showPage('home');openLoginGate();showToast('تم تسجيل الخروج','info');
+      renderSession();
+      location.replace('/login/?signedout=1');
+      showToast('تم تسجيل الخروج','info');
     }
     function renderSession(){
       const u=state.user;
@@ -1190,8 +1218,8 @@ window.onCommunityAuthChanged?.();resetStudentData();renderAll();
         // Non-student entry points never touch student-only page elements.
         applyTheme();
       }
-      // Public library and search routes must remain browsable without a student session.
-      if(!['library','discover'].includes(portal))initSession();
+      // Every feature route, including the library and search, requires a verified session.
+      if(portal!=='landing')initSession();
       window.addEventListener('resize',()=>{
         if(!isMobileSidebar()){
           document.body.classList.remove('sidebar-open');

@@ -1,5 +1,4 @@
-/* CI-only visual smoke check. Renders the minimal public home, guided library,
-   and login pages in Chromium. Rejects 390px overflow or missing primary content. */
+/* CI-only visual smoke check. Verifies the auth entry and that an unauthenticated visit to a gated feature returns to the sign-in page. */
 import {writeFileSync,unlinkSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -12,20 +11,20 @@ const html=[
 '</head><body><iframe id="target" title="Page under test"></iframe><output id="status" data-result="pending"></output>',
 '<script>',
 "const requested=new URLSearchParams(location.search).get('target');",
-"const type=['login','library'].includes(requested)?requested:'landing';",
+"const type=['login','library','entry'].includes(requested)?requested:'entry';",
 "const frame=document.getElementById('target');",
 "const output=document.getElementById('status');",
-"frame.src=type==='login'?'/login/':type==='library'?'/library/':'/';",
+"frame.src=type==='library'?'/library/':type==='entry'?'/':'/login/';",
 'let completed=false;',
 'function finish(result,stats){if(completed)return;completed=true;output.dataset.result=result?"pass":"fail";output.dataset.stats=JSON.stringify(stats);output.textContent=JSON.stringify(stats);}',
 'const timer=setInterval(()=>{',
 ' if(completed){clearInterval(timer);return}',
 ' const d=frame.contentDocument,w=frame.contentWindow;if(!d||!w||!d.body)return;',
 ' const doc=d.documentElement;',
-" const ready=type==='landing'?(!!d.querySelector('#lpHeroTitle')&&!d.querySelector('#publicBranchGrid')&&!!d.querySelector('.lp-hero-actions a[href=\"/library/\"]')):type==='library'?(d.querySelectorAll('#publicBranchGrid [data-public-branch]').length===6&&d.querySelectorAll('#publicExplorerDetail .public-subject-card').length>0):!!d.querySelector('#loginEmailInput');",
-" if(!ready)return;const main=type==='landing'?d.querySelector('#lpHeroTitle'):type==='library'?d.querySelector('#publicExploreTitle'):d.querySelector('.login-card');",
+ " const ready=!!d.querySelector('#loginEmailInput')&&d.body.dataset.portal==='login';",
+" if(!ready)return;const main=d.querySelector('.login-card');",
 ' const rect=main?.getBoundingClientRect();',
-" const stats={type,width:w.innerWidth,documentWidth:doc.scrollWidth,mainWidth:rect?.width||0,mainHeight:rect?.height||0,publicBranches:d.querySelectorAll('#publicBranchGrid [data-public-branch]').length,subjectCards:d.querySelectorAll('#publicExplorerDetail .public-subject-card').length,scrollable:doc.scrollHeight>doc.clientHeight};",
+" const stats={type,width:w.innerWidth,portal:d.body.dataset.portal,documentWidth:doc.scrollWidth,mainWidth:rect?.width||0,mainHeight:rect?.height||0,publicBranches:d.querySelectorAll('#publicBranchGrid [data-public-branch]').length,subjectCards:d.querySelectorAll('#publicExplorerDetail .public-subject-card').length,scrollable:doc.scrollHeight>doc.clientHeight};",
 ' finish(doc.scrollWidth<=w.innerWidth+3&&rect?.width>40&&rect?.height>20,stats);clearInterval(timer);',
 '},250);',
 "setTimeout(()=>{const d=frame.contentDocument,w=frame.contentWindow;finish(false,{type,reason:'timed out before primary content loaded',portal:d?.body?.dataset?.portal,branchCards:d?.querySelectorAll('#publicBranchGrid [data-public-branch]').length,subjectCards:d?.querySelectorAll('#publicExplorerDetail .public-subject-card').length,detailText:d?.querySelector('#publicExplorerDetail')?.textContent?.slice(0,180),hasModel:!!w?.BacEducation,hasTaxonomy:!!w?.BacSubjectCatalog,explorer:typeof w?.BacPublicExplorer,readyState:d?.readyState,scripts:[...(d?.scripts||[])].map(x=>x.src).filter(Boolean)});},12000);",
@@ -35,7 +34,7 @@ writeFileSync(file,html,'utf8');
 const browser=process.env.CHROME_BIN||'google-chrome';
 try{
  for(const width of [390,1440]){
-  for(const type of ['landing','library','login']){
+  for(const type of ['entry','library','login']){
    const url='http://127.0.0.1:4173/__bac_visual_audit.html?target='+type;
    const out=spawnSync(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
       '--disable-background-networking','--window-size='+width+',900',

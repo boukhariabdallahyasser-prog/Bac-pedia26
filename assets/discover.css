@@ -99,3 +99,12 @@ a,button,input,select{outline-offset:3px}
 }
 @media(max-width:370px){.discovery-filters{grid-template-columns:1fr}.discovery-header nav a:nth-child(1){display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Search is part of the signed-in learning workspace, not a public landing feature. */
+body[data-portal="discover"]:not(.portal-authenticated)>:not(.skip-link){visibility:hidden!important}
+body[data-portal="discover"]:not(.portal-authenticated)::after{
+  content:"جارٍ التحقق من حسابك للوصول إلى البحث...";
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  padding:28px;background:#0c1423;color:#eef1ff;text-align:center;
+  font:800 1rem/1.9 "IBM Plex Sans Arabic",Tajawal,Arial,sans-serif
+}

@@ -6,18 +6,21 @@ for(const path of ['assets/legacy-app.js','assets/subject-organizer.js','assets/
  const result=spawnSync(process.execPath,['--check',path],{encoding:'utf8'});
  assert.equal(result.status,0,path+': '+result.stderr);
 }
-const home=read('index.html'),library=read('library/index.html'),student=read('student/index.html');
-assert.match(home,/كل مادة واضحة/);assert.match(home,/وكل مورد في مكانه/);
-assert.match(home,/ابدأ باختيار شعبتك، ثم المادة التي تريد مراجعتها/);
-assert.match(home,/href="\/library\/"/);
-assert.doesNotMatch(home,/data-public-branch|publicBranchGrid|publicExplorerDetail|publicExplorerSearch/,
- 'Homepage must not contain a second subject catalogue or subject search.');
+const home=read('index.html'),library=read('library/index.html'),discover=read('discover/index.html'),student=read('student/index.html');
+assert.match(home,/id="authEntry"/);
+assert.match(home,/location\.replace\('\/login\/'\+location\.search\+location\.hash\)/);
+assert.match(home,/href="\/login\/"/);
+assert.doesNotMatch(home,/id="publicLanding"|href="\/library\/"/,
+ 'The root entry must not expose feature browsing before authentication.');
 assert.match(library,/data-public-branch="math"/);
 assert.match(library,/data-portal="library"/);
 assert.match(library,/id="publicBranchGrid"/);
 assert.match(library,/id="publicExplorerDetail"/);
 assert.match(library,/id="publicExplorerSearch"/);
 assert.equal((library.match(/data-public-branch=/g)||[]).length,6,'One branch picker with six current branches');
+assert.match(discover,/data-portal="discover"/);
+assert.match(discover,/بعد تسجيل الدخول/);
+assert.doesNotMatch(discover,/لا تحتاج إلى حساب/);
 const sidebar=student.slice(student.indexOf('<aside class="sidebar"'),student.indexOf('</aside>'));
 assert.doesNotMatch(sidebar,/branchGrid|subBranchRow|sidebarBranches|statTotal/,
  'The sidebar must be navigation only, not a repeated subject browser.');
@@ -35,7 +38,18 @@ assert.match(planner,/id="weeklyStudio"/);
 assert.doesNotMatch(planner,/weeklyStudioDisclosure/);
 const legacy=read('assets/legacy-app.js');
 assert.match(legacy,/libraryAliases=\{files:'all',papers:'bac',exercises:'exercises'\}/);
-assert.match(legacy,/if\(!\['library','discover'\]\.includes\(portal\)\)initSession\(\)/);
+assert.match(legacy,/function safePortalReturnPath\(candidate\)/);
+assert.match(legacy,/const allowed=\['\/student\/','\/library\/','\/discover\/','\/contributor\/','\/admin\/'\]/);
+assert.match(legacy,/target\.origin!==location\.origin/,'Return paths must stay on this origin.');
+assert.match(legacy,/function redirectToLogin\(\)/);
+assert.match(legacy,/function redirectAfterLogin\(\)/);
+assert.match(legacy,/if\(redirectAfterLogin\(\)\)return/);
+assert.match(legacy,/if\(portal!=='landing'\)initSession\(\)/,
+ 'Every feature route, including library and search, must initialize auth.');
+assert.doesNotMatch(legacy,/if\(!\['library','discover'\]\.includes\(portal\)\)initSession\(\)/);
+assert.match(legacy,/emailRedirectTo:location\.origin\+'\/login\/\?next='/);
+assert.match(legacy,/redirectTo:location\.origin\+'\/login\/\?next='/);
+assert.match(legacy,/location\.replace\('\/login\/\?signedout=1'\)/);
 assert.match(legacy,/function openFilesAll\(\)\{\s*window\.BacSubjectOrganizer\?\.setPendingKind\?\.\('all'\);\s*showPage\('chapters'\)/);
 assert.match(legacy,/function renderNavs/);
 const nav=legacy.slice(legacy.indexOf('function renderNavs'),legacy.indexOf('function isMobileSidebar'));
@@ -52,4 +66,4 @@ assert.match(read('assets/public-explorer.js'),/\['landing','library'\]/);
 assert.match(read('service-worker.js'),/bacpedia-public-v2/);
 assert.match(read('service-worker.js'),/p==='\/library\/'/);
 assert.doesNotMatch(read('src/main.js'),/student-launchpad\.js/);
-console.log('Simple homepage, one branch-to-subject library, dedicated feature pages and no duplicate subject catalogue checks passed.');
+console.log('Auth-first entry, protected feature routing, safe post-login redirects and one branch-to-subject library checks passed.');

@@ -1,3 +1,4 @@
+// Auth-first entry: the root route forwards to the dedicated authentication page.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -5,7 +6,7 @@ import vm from 'node:vm';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const docs=[
- ['index.html','landing','welcome'],
+ ['index.html','landing','authEntry'],
  ['library/index.html','library','mainContent'],
  ['login/index.html','login','loginGate'],
  ['student/index.html','student','mainContent'],
@@ -32,30 +33,33 @@ for(const [path,role,target] of docs){
  const html=read(path);
  assert.match(html,/<html lang="ar" dir="rtl">/);
  assert.ok(html.includes('data-portal="'+role+'"'));
- assert.ok(html.includes('href="/assets/design-system-v4.css"'),'Missing design stylesheet '+path);
+ if(path!=='index.html')assert.ok(html.includes('href="/assets/design-system-v4.css"'),'Missing design stylesheet '+path);
  assert.ok(html.includes('href="#'+target+'"'),'Skip target not linked: '+path);
  assert.ok(html.includes('id="'+target+'"'),'Skip target nonexistent: '+path);
- assert.ok(html.indexOf('href="/assets/design-system-v4.css"')>html.indexOf('href="/assets/app.css"'),
+ if(path!=='index.html')assert.ok(html.indexOf('href="/assets/design-system-v4.css"')>html.indexOf('href="/assets/app.css"'),
   'Theme styles should win over legacy '+path);
- assert.ok(html.includes('IBM+Plex+Sans+Arabic'),'Font not loaded '+path);
+ if(path!=='index.html')assert.ok(html.includes('IBM+Plex+Sans+Arabic'),'Font not loaded '+path);
  assert.match(html,/<meta name="viewport"/);
  const assets=[...html.matchAll(/<link[^>]*href="([^"]+\.css)"/g)].map(x=>x[1]);
- assert.equal(assets.filter(x=>x==='/assets/design-system-v4.css').length,1,'Duplicate visual CSS '+path);
+ assert.equal(assets.filter(x=>x==='/assets/design-system-v4.css').length,path==='index.html'?0:1,'Unexpected visual CSS count '+path);
 }
 const landing=read('index.html');
 const library=read('library/index.html');
+assert.match(landing,/id="authEntry"/,'Root must be a focused authentication entry.');
+assert.match(landing,/location.replace\('\/login\/'\+location.search\+location.hash\)/,
+ 'The root route must forward authentication callbacks to the dedicated auth page.');
+assert.match(landing,/href="\/login\/"/);
+assert.doesNotMatch(landing,/href="\/library\/"|href="\/discover\/"/,
+ 'Root must not expose feature links before sign-in.');
 assert.doesNotMatch(landing,/data-public-branch=|id="publicBranchGrid"|id="publicExplorerDetail"/,
- 'The public homepage must not repeat the subject catalogue');
-assert.match(landing,/كل مادة واضحة/);
-assert.match(landing,/وكل مورد في مكانه/);
-assert.match(landing,/href="\/library\/"/);
+ 'The root route must not contain feature catalogues.');
 const branchIds=[...library.matchAll(/data-public-branch="([^"]+)"/g)].map(x=>x[1]);
 assert.deepEqual(branchIds,['math','science','tech','literature','languages','economy']);
 assert.match(library,/id="publicExplorerSearch"/);
 assert.match(library,/id="publicExplorerDetail"/);
 assert.match(library,/id="publicBranchGrid"/);
 assert.match(library,/data-portal="library"/);
-assert.match(landing,/lp-simple-steps/);
+assert.match(library,/public-branch-card/);
 assert.doesNotMatch(landing,/lp-mini-metrics|lp-mini-dashboard/);
 const boot=read('src/main.js');
 assert.ok(boot.includes("'/assets/public-explorer.js'"));
@@ -92,4 +96,4 @@ for(const branch of branchIds){
  assert.ok(subjects.length>0,'No subjects for '+branch);
  assert.ok(items.every(i=>subjects.some(s=>s.id===i.id)),'Cross-branch subject leak: '+branch);
 }
-console.log('All role routes share the visual system; the dedicated public library, responsive and navigation regression checks passed.');
+console.log('Auth-first root, role route visual consistency, dedicated feature library, responsive and navigation regression checks passed.');
