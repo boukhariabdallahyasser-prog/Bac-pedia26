@@ -840,6 +840,7 @@
       // Standalone /login/ is the actual authentication page, not a popup.
       if(document.body.dataset.portal==='login')showModal=true;
       const gate=$('#loginGate');
+      document.body.classList.remove('portal-authenticated');
       if(!gate)return;
       document.body.classList.remove('authenticated');
       document.body.classList.add('public-mode');
@@ -992,6 +993,7 @@
         return;
       }
       resetStudentData();studentAuthUser=u;state.guest=false;
+      document.body.classList.add('portal-authenticated');
       state.user={name:u.user_metadata?.full_name||u.email?.split('@')[0]||'طالب',email:u.email,mode:'supabase'};
       renderAll();renderSession();closeLoginGate();
       window.onCommunityAuthChanged?.();
