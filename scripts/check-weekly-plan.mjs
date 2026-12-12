@@ -35,7 +35,8 @@ const home=html.slice(html.indexOf('id="page-home"'),html.indexOf('id="page-chap
 assert.match(planner,/id="weeklyStudio"/);
 assert.match(planner,/weekly-studio-page/);
 assert.doesNotMatch(planner,/weeklyStudioDisclosure|weekly-choice/);
-assert.match(home,/كل مادة واضحة/);
+for(const id of ['homeWelcomeTitle','homeTasksList','homeSubjectsList','homeFocusDone'])assert.ok(home.includes('id="'+id+'"'));
+assert.doesNotMatch(home,/bp-home-hero|bp-study-sheet|bp-home-stats/);
 assert.doesNotMatch(home,/weeklyStudio|studyLaunchpad|study-launcher-subject/);
 assert.match(read('assets/weekly-planner.js'),/id='weeklySubject'/);
 assert.match(read('assets/weekly-planner.js'),/التناوب بين مواد شعبتي المتاحة/);
