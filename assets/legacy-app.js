@@ -885,6 +885,13 @@
       const c=window.BAC_SUPABASE||{};
       return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(c.url||'') && /^sb_publishable_|^eyJ/.test(c.anonKey||'');
     }
+    function withTimeout(promise,ms,message){
+      let timer;
+      return Promise.race([
+        Promise.resolve(promise),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})
+      ]).finally(()=>clearTimeout(timer));
+    }
     function getStudentAuth(){
       if(studentAuth)return studentAuth;
       if(!authConfigured()||!window.supabase?.createClient)return null;
@@ -996,6 +1003,13 @@
       document.body.classList.add('portal-authenticated');
       state.user={name:u.user_metadata?.full_name||u.email?.split('@')[0]||'طالب',email:u.email,mode:'supabase'};
       renderAll();renderSession();closeLoginGate();
+      // A verified student session is enough to open the standard student workspace.
+      // Privileged contributor/admin routes still require their separate database role check.
+      if(document.body.dataset.portal==='student'){
+        document.body.classList.add('portal-authorized');
+        $('#portalLoading')?.remove();
+        if(typeof renderNavs==='function')renderNavs();
+      }
       window.onCommunityAuthChanged?.();
       if(redirectAfterLogin())return;
       // Roles come from RLS-protected database rows, not user-editable signup metadata.
@@ -1023,7 +1037,7 @@
         if(event==='SIGNED_OUT'){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();window.onCommunityAuthChanged?.();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();return;}
         if((event==='SIGNED_IN'||event==='USER_UPDATED')&&!recoveryFlow)setTimeout(()=>{if(session?.user?.id!==studentAuthUser?.id)void applyStudentSession(session);},0);
       });
-      const {data,error}=await auth.auth.getSession();
+      const {data,error}=await withTimeout(auth.auth.getSession(),12000,'انتهت مهلة استعادة جلسة الحساب.');
       if(error)console.warn('Auth session error:',error.message);
       if(recoveryFlow){
         if(data?.session){
@@ -1036,14 +1050,10 @@
         return;
       }
       if(data?.session){
-        // Revalidate a stored session with Supabase Auth before revealing private data.
-        const verified=await auth.auth.getUser();
-        if(verified.error||!verified.data?.user?.id){
-          console.warn('Saved session is no longer valid:',verified.error?.message);
-          await auth.auth.signOut();openLoginGate();
-        }else if(verified.data.user.id!==studentAuthUser?.id){
-          await applyStudentSession({...data.session,user:verified.data.user});
-        }
+        // Restore the Supabase-managed session immediately. The JWT is verified by Supabase
+        // and RLS on every protected database request; a second getUser() call must not
+        // keep the whole workspace hidden while the network is slow.
+        await applyStudentSession(data.session);
       }
       else if(!studentAuthUser){studentAuthUser=null;state.user=null;state.guest=false;resetStudentData();renderAll();renderSession();openLoginGate();if(document.body.dataset.portal!=='login')redirectToLogin();}
     }
@@ -1184,8 +1194,11 @@ window.onCommunityAuthChanged?.();resetStudentData();renderAll();
       initStudentAuth().catch(e=>{
         console.warn('Auth init:',e);
         const note=$('#authSetupNotice');
-        if(note)note.textContent='تعذّر الاتصال بالخادم. حاول تحديث الصفحة.';
-        openLoginGate();
+        if(note)note.textContent='تعذّر استعادة جلسة الحساب. أعد تسجيل الدخول ثم حاول مجدداً.';
+        const status=$('#portalLoading');
+        if(status)status.textContent='تعذّر التحقق من الجلسة. جارٍ تحويلك إلى تسجيل الدخول...';
+        if(document.body.dataset.portal!=='login')redirectToLogin();
+        else openLoginGate();
       });
     }
     window.addEventListener('error',e=>{console.warn('Website error handled:',e.message);});
