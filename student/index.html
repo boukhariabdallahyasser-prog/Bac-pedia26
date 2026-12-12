@@ -59,77 +59,94 @@
         </div>
       </div>
       <section class="page active" id="page-home">
-        <div class="bp-home">
-          <section class="bp-home-hero" aria-labelledby="homeWelcomeTitle">
-            <div class="bp-home-hero-copy">
-              <span class="bp-home-eyebrow"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> مساحة الطالب · بكالوريا 2027</span>
-              <h1 id="homeWelcomeTitle">كل مادة واضحة.<br><span>وكل مورد في مكانه.</span></h1>
-              <p>ابدأ من المادة التي تحتاجها، نظّم وقتك، وتابع تقدمك خطوة بخطوة. كل أدوات المراجعة في مساحة واحدة دون قوائم مزدحمة.</p>
-              <div class="bp-home-actions">
-                <button class="bp-home-primary" type="button" onclick="showPage('chapters')"><i class="fa-solid fa-book-open" aria-hidden="true"></i> افتح مكتبة المواد</button>
-                <button class="bp-home-secondary" type="button" onclick="showPage('planner')"><i class="fa-regular fa-calendar" aria-hidden="true"></i> خطّط لمراجعتك</button>
-              </div>
-              <div class="bp-home-branch"><span>شعبتك الحالية</span><strong id="homeBranchLabel">رياضيات</strong></div>
+        <div class="bp-dashboard">
+          <header class="bp-dashboard-header">
+            <div class="bp-dashboard-intro">
+              <h1 id="homeWelcomeTitle">مرحباً بك</h1>
+              <p id="homeWelcomeCopy">تابع من حيث توقفت، واختر الخطوة التالية في مراجعتك.</p>
             </div>
-            <div class="bp-home-visual" aria-hidden="true">
-              <div class="bp-study-sheet">
-                <div class="bp-sheet-top"><span>BAC-PEDIA · 2027</span><i class="fa-solid fa-bookmark"></i></div>
-                <div class="bp-sheet-title">مسار مراجعتك</div>
-                <div class="bp-sheet-line long"></div>
-                <div class="bp-sheet-line medium"></div>
-                <div class="bp-sheet-line short"></div>
-                <div class="bp-sheet-footer"><span>خطوة اليوم تصنع الفرق</span><span class="bp-sheet-dot"></span></div>
+            <div class="bp-dashboard-context" aria-label="معلومات الدراسة">
+              <div class="bp-context-item">
+                <span>الشعبة</span>
+                <strong id="homeBranchLabel">رياضيات</strong>
+              </div>
+              <div class="bp-context-rule" aria-hidden="true"></div>
+              <div class="bp-context-item">
+                <span>المتبقي للبكالوريا</span>
+                <strong><span id="cdDays">—</span> يوماً</strong>
               </div>
             </div>
-          </section>
+          </header>
 
-          <section class="bp-home-stats" aria-label="ملخص تقدمك">
-            <article class="bp-stat-card">
-              <div class="bp-stat-head"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>تقدمك في المواد</span></div>
-              <strong class="bp-stat-value" id="homeProgressValue">0%</strong>
-              <div class="bp-stat-meter" role="progressbar" aria-label="متوسط تقدم المواد" aria-valuemin="0" aria-valuemax="100"><span id="homeProgressFill"></span></div>
-              <p class="bp-stat-caption">متوسط التقدم المسجّل في موادك.</p>
-            </article>
-            <article class="bp-stat-card">
-              <div class="bp-stat-head"><i class="fa-regular fa-circle-check" aria-hidden="true"></i><span>المهام المتبقية</span></div>
-              <strong class="bp-stat-value" id="homeTasksValue">0</strong>
-              <p class="bp-stat-caption" id="homeTasksSubtitle">لا توجد مهام متبقية، أضف هدفاً جديداً.</p>
-              <button class="subject-ui-btn" type="button" onclick="showPage('planner')">إدارة مهامي <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-            </article>
-            <article class="bp-stat-card">
-              <div class="bp-stat-head"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>الوقت حتى البكالوريا</span></div>
-              <strong class="bp-stat-value"><span id="cdDays">—</span><small>يوماً</small></strong>
-              <div class="bp-stat-meter" aria-hidden="true"><span id="yearProgress"></span></div>
-              <p class="bp-stat-caption">العدّ التنازلي حسب الموعد المحدد لبكالوريا 2027.</p>
-            </article>
-          </section>
+          <div class="bp-dashboard-layout">
+            <div class="bp-dashboard-main">
+              <section class="bp-dashboard-panel" aria-labelledby="homeTasksTitle">
+                <div class="bp-panel-heading">
+                  <div>
+                    <h2 id="homeTasksTitle">المهام غير المكتملة</h2>
+                    <p id="homeTaskCaption">أول المهام في قائمتك.</p>
+                  </div>
+                  <button class="bp-text-action" type="button" onclick="showPage('planner')">فتح المخطط</button>
+                </div>
+                <div id="homeTasksList" class="bp-task-list">
+                  <p class="bp-loading-state">جار تحميل مهامك...</p>
+                </div>
+              </section>
 
-          <section class="bp-home-section" aria-labelledby="homeQuickActionsTitle">
-            <div class="bp-home-section-heading">
-              <div><span class="bp-home-section-kicker">ابدأ بخطوة واحدة</span><h2 id="homeQuickActionsTitle">ماذا تريد أن تنجز اليوم؟</h2></div>
-              <p>اختر الأداة المناسبة لهدفك الحالي.</p>
+              <section class="bp-dashboard-panel" aria-labelledby="homeSubjectsTitle">
+                <div class="bp-panel-heading">
+                  <div>
+                    <h2 id="homeSubjectsTitle">تقدم المواد</h2>
+                    <p id="homeSubjectsCaption">النسب التي سجّلتها في كل مادة.</p>
+                  </div>
+                  <button class="bp-text-action" type="button" onclick="showPage('progress')">عرض التفاصيل</button>
+                </div>
+                <div id="homeSubjectsList" class="bp-subject-progress-list">
+                  <p class="bp-loading-state">جار قراءة تقدم المواد...</p>
+                </div>
+              </section>
             </div>
-            <div class="bp-home-shortcuts">
-              <button class="bp-home-shortcut" type="button" onclick="showPage('chapters')">
-                <span class="bp-shortcut-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
-                <strong>مكتبة المواد</strong><small>دروس، وحدات وملفات حسب شعبتك.</small>
-              </button>
-              <button class="bp-home-shortcut" type="button" onclick="showPage('practice')">
-                <span class="bp-shortcut-icon"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span>
-                <strong>تدريب بالوقت</strong><small>ابدأ جلسة وركّز على موضوع محدد.</small>
-              </button>
-              <button class="bp-home-shortcut" type="button" onclick="showPage('ai')">
-                <span class="bp-shortcut-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
-                <strong>المساعد الدراسي</strong><small>اطلب شرحاً أو تدريباً أو خطة.</small>
-              </button>
-              <button class="bp-home-shortcut" type="button" onclick="showPage('progress')">
-                <span class="bp-shortcut-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
-                <strong>تقدمك وأخطاؤك</strong><small>راجع ما أنجزته وحدّد ما يحتاج تحسيناً.</small>
-              </button>
-            </div>
-          </section>
 
-          <p class="bp-home-footnote"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> نصيحة: اختر مادة واحدة، حدّد مهمة صغيرة، ثم ابدأ جلسة تدريب. الاستمرارية أهم من ازدحام الخطة.</p>
+            <aside class="bp-dashboard-side" aria-label="أدوات الدراسة">
+              <section class="bp-focus-panel" aria-labelledby="homeFocusTitle">
+                <div class="bp-focus-panel-head">
+                  <span class="bp-focus-icon"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span>
+                  <span id="homeFocusTitle">جلسات التركيز المسجلة</span>
+                </div>
+                <strong id="homeFocusDone" class="bp-focus-count">0</strong>
+                <p>جلسات أُكملت وسُجّلت في حسابك.</p>
+                <button type="button" onclick="showPage('planner')">ابدأ جلسة تركيز</button>
+              </section>
+
+              <section class="bp-dashboard-panel bp-quick-panel" aria-labelledby="homeQuickActionsTitle">
+                <div class="bp-panel-heading">
+                  <div><h2 id="homeQuickActionsTitle">وصول سريع</h2></div>
+                </div>
+                <nav class="bp-quick-links" aria-label="أدوات الطالب">
+                  <button type="button" onclick="showPage('chapters')">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <span>مكتبة المواد</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" onclick="showPage('practice')">
+                    <i class="fa-solid fa-pen-ruler" aria-hidden="true"></i>
+                    <span>التدريب بالوقت</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" onclick="showPage('ai')">
+                    <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                    <span>المساعد الدراسي</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" onclick="showPage('planner')">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span>المخطط والمهام</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  </button>
+                </nav>
+              </section>
+            </aside>
+          </div>
         </div>
       </section>
       <section class="page" id="page-chapters">
