@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <link rel="stylesheet" href="/assets/design-system-v4.css" />
+  <link rel="stylesheet" href="/assets/student-reading.css?v=1" />
 </head>
 <body class="public-mode portal-loading" data-portal="student">
   <a class="skip-link" href="#mainContent">تجاوز القائمة إلى المحتوى الرئيسي</a>
@@ -121,20 +122,30 @@
           <div class="pill-row" id="fileFilters" style="margin-top:12px"></div>
         </div>
         <div class="grid-auto" id="subjectsGrid" aria-live="polite" style="margin-top:14px"></div>
-<div class="card" id="specialResourceShortcuts">
-  <h3>تبحث عن نوع معين من الموارد؟</h3>
-  <p class="muted">المواضيع والتمارين والمراجعات ليست مواد مستقلة. اخترها من الأقسام الواضحة التالية.</p>
-  <div class="actions">
-    <button class="btn" onclick="showPage('papers')">مواضيع البكالوريا</button>
-    <button class="btn" onclick="showPage('exercises')">التمارين</button>
-    <button class="btn" onclick="showPage('chapters')">مكتبة المواد المنظّمة</button>
+<details class="student-secondary-details">
+  <summary><i class="fa-solid fa-compass" aria-hidden="true"></i> طرق أخرى للوصول إلى الموارد</summary>
+  <div class="student-secondary-details-body">
+    <div class="card" id="specialResourceShortcuts">
+      <h3>اختر نوع المورد مباشرة</h3>
+      <p class="muted">يمكنك الانتقال مباشرة إلى مواضيع البكالوريا أو التمارين أو المكتبة المنظمة.</p>
+      <div class="actions">
+        <button class="btn" onclick="showPage('papers')">مواضيع البكالوريا</button>
+        <button class="btn" onclick="showPage('exercises')">التمارين</button>
+        <button class="btn" onclick="showPage('chapters')">مكتبة المواد المنظمة</button>
+      </div>
+    </div>
   </div>
-</div>
+</details>
         <div class="no-results hide" id="noResults"><i class="fa-solid fa-magnifying-glass" style="font-size:3rem;opacity:.4"></i><h3>لا توجد نتائج</h3><p>جرّب كلمة أخرى أو غيّر الفلتر.</p></div>
-        <section id="approvedResourcesSection" class="approved-resources">
-          <div class="portal-heading"><div><span class="portal-eyebrow">CURATED MATERIALS</span><h2>موارد تعليمية إضافية</h2><p>ملفات راجعتها إدارة الموقع قبل نشرها، مرتبة حسب المادة والوحدة.</p></div></div>
-          <div id="approvedResourceGrid" class="comm-deck-grid"></div>
-        </section>
+        <details class="student-secondary-details">
+          <summary><i class="fa-solid fa-book-open" aria-hidden="true"></i> موارد تعليمية إضافية راجعتها الإدارة</summary>
+          <div class="student-secondary-details-body">
+            <section id="approvedResourcesSection" class="approved-resources">
+              <div class="portal-heading"><div><span class="portal-eyebrow">CURATED MATERIALS</span><h2>المواد الإضافية</h2><p>ملفات راجعتها إدارة الموقع قبل نشرها، مرتبة حسب المادة والوحدة.</p></div></div>
+              <div id="approvedResourceGrid" class="comm-deck-grid"></div>
+            </section>
+          </div>
+        </details>
       </section>
       <section class="page" id="page-ai">
         <div class="section-head ai-head">
