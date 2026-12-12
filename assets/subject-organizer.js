@@ -75,7 +75,7 @@ function subjectCard(model){
  const icon=h('i',model.icon);emblem.append(icon);
  heading.append(emblem,h('h3','',model.name));
  card.append(heading);
- card.append(h('p','subject-ui-hint',describe(model)));
+ if(!model.items.length)card.append(h('p','subject-ui-hint','لا توجد موارد مفهرسة لهذه المادة حالياً.'));
  const footer=h('div','subject-ui-footer');
  footer.append(button('استعراض المادة',()=>choose(model.id),'subject-ui-btn primary'));
  card.append(footer);
@@ -144,7 +144,7 @@ function subjectDetail(model){
  const title=h('div','subject-ui-detail-heading');
  title.append(button('الرجوع إلى المواد',()=>{selected='';opened=null;kind='all';render()},'subject-ui-btn'));
  title.append(h('h2','',model.name));wrap.append(title);
- wrap.append(h('p','subject-ui-hint','الشعبة: '+(branchNames[state.branch]||state.branch)+'. اختر نوع المحتوى أولاً، ثم الوحدة أو الملف.'));
+
  if(opened){wrap.append(folderDetail(model));return wrap;}
  if(!model.items.length){
   wrap.append(h('div','subject-ui-empty','لا توجد ملفات مفهرسة أو موارد منشورة لهذه المادة حالياً، ولا يعني ظهور المادة اكتمال محتواها.'));
@@ -221,14 +221,13 @@ function render(){
  const host=$('subjectOrganized');if(!host||!isStudent())return;
  const branch=branchNames[state.branch]||'الشعبة المختارة';
  host.replaceChildren();
- const header=h('div','subject-ui-header');
- header.append(h('span','subject-ui-overline','مكتبة المواد · مسار واضح'));
- header.append(h('h2','',selected?'اختر محتوى المادة':'مواد شعبة '+branch));
- header.append(h('p','',selected?'اختر درساً، تمريناً، ملخصاً أو موضوع بكالوريا داخل المادة فقط.':
-   'اختر مادة من شعبتك أولاً. لن نخلط ملفات المواد والاختبارات العامة مع أسماء المواد.'));
- host.append(header);
  const model=models.find(x=>x.id===selected);
  if(model){host.append(subjectDetail(model));return;}
+ const header=h('div','subject-ui-header');
+ header.append(h('span','subject-ui-overline','مكتبة المواد'));
+ header.append(h('h2','', 'مواد شعبة '+branch));
+ header.append(h('p','','اختر مادة للعثور على دروسها وملخصاتها وتمارينها ومواضيعها.'));
+ host.append(header);
  const search=h('input','subject-ui-search');
  search.id='subjectOrganizedSearch';search.type='search';search.placeholder='ابحث عن مادة في شعبتك...';search.value=query;
  search.setAttribute('aria-label','البحث عن المواد');search.addEventListener('input',e=>{query=e.target.value;const pos=e.target.selectionStart;render();const next=$('subjectOrganizedSearch');if(next){next.focus();next.setSelectionRange(pos,pos)}});
