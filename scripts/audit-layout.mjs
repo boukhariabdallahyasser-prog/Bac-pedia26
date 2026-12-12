@@ -1,4 +1,4 @@
-/* CI-only visual smoke check. Renders the auth entry, guided library and sign-in pages in Chromium; checks small and large viewports. */
+/* CI-only visual smoke check. Verifies the auth entry and that an unauthenticated visit to a gated feature returns to the sign-in page. */
 import {writeFileSync,unlinkSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -21,8 +21,8 @@ const html=[
 ' if(completed){clearInterval(timer);return}',
 ' const d=frame.contentDocument,w=frame.contentWindow;if(!d||!w||!d.body)return;',
 ' const doc=d.documentElement;',
- " const ready=(type==='entry'||type==='login')?(!!d.querySelector('#loginEmailInput')&&d.body.dataset.portal==='login'):type==='library'?(d.querySelectorAll('#publicBranchGrid [data-public-branch]').length===6&&d.querySelectorAll('#publicExplorerDetail .public-subject-card').length>0):false;",
-" if(!ready)return;const main=type==='library'?d.querySelector('#publicExploreTitle'):d.querySelector('.login-card');",
+ " const ready=!!d.querySelector('#loginEmailInput')&&d.body.dataset.portal==='login';",
+" if(!ready)return;const main=d.querySelector('.login-card');",
 ' const rect=main?.getBoundingClientRect();',
 " const stats={type,width:w.innerWidth,portal:d.body.dataset.portal,documentWidth:doc.scrollWidth,mainWidth:rect?.width||0,mainHeight:rect?.height||0,publicBranches:d.querySelectorAll('#publicBranchGrid [data-public-branch]').length,subjectCards:d.querySelectorAll('#publicExplorerDetail .public-subject-card').length,scrollable:doc.scrollHeight>doc.clientHeight};",
 ' finish(doc.scrollWidth<=w.innerWidth+3&&rect?.width>40&&rect?.height>20,stats);clearInterval(timer);',
